@@ -2,7 +2,7 @@ import SwiftUI
 
 struct StockWidget: TerminalWidget {
     let id = "stock"
-    let label = "QOR "
+    let label = "AXQ "
     let title = "📈"
     @ObservedObject var service: StockService
     

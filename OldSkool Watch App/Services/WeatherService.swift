@@ -17,7 +17,8 @@ class OldSkoolWeatherService: NSObject, ObservableObject {
     }
     
     func requestLocation() async {
-        isLoading = true
+        // Keep showing the last temperature during a background refresh
+        isLoading = temperature == "--" || temperature == "?"
         locationManager.requestWhenInUseAuthorization()
         locationManager.requestLocation()
     }

@@ -13,7 +13,7 @@ OldSkool displays system information, health metrics, weather, and more in a cla
 - **Terminal Aesthetic**: Monospace fonts, green text on black background, hidden status bar for full immersion
 - **9 Data Widgets**: Time, date, battery, weather, steps, heart rate, activity rings, stock prices, and system info
 - **Modern Format**: Clean ">LABEL SYMBOL VALUE" display with 4-letter labels and Unicode symbols
-- **Australian Stocks**: QOR.AX tracking (customizable)
+- **Australian Stocks**: AXQ.AX tracking (customizable)
 - **Smart Fallbacks**: Shows "--" for unavailable data instead of errors
 - **Modern APIs**: Built with SwiftUI, async/await, HealthKit, WeatherKit
 - **No Dependencies**: 100% native Swift implementation
@@ -43,7 +43,7 @@ The app displays information in a clean terminal-style format:
 >STEP 👟 8,247
 >RATE ❤️ 68 bpm
 >MOVE 🎯 Move: 245/400
->STKD 📈 QOR.AX: $8.42
+>AXQ  📈 $2.44
 >SYST ⚙️ watchOS 11.5
 ```
 

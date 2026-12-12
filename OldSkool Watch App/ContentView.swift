@@ -2,6 +2,10 @@ import SwiftUI
 import WatchKit
 
 struct ContentView: View {
+    private static let refreshInterval: TimeInterval = 5 * 60
+    
+    @Environment(\.scenePhase) private var scenePhase
+    @State private var lastRemoteRefresh: Date?
     @StateObject private var healthService = HealthService()
     @StateObject private var weatherService = OldSkoolWeatherService()
     @StateObject private var stockService = StockService()
@@ -29,16 +33,28 @@ struct ContentView: View {
             }
         }
         .ignoresSafeArea(.all)
-        .onAppear {
-            Task {
+        // Restarts on every wake; cancelled when the app leaves the foreground
+        .task(id: scenePhase) {
+            guard scenePhase == .active else { return }
+            while !Task.isCancelled {
                 await refreshAllWidgets()
+                try? await Task.sleep(nanoseconds: UInt64(Self.refreshInterval * 1_000_000_000))
             }
         }
     }
     
     private func refreshAllWidgets() async {
         await healthService.requestPermissions()
+        guard !Task.isCancelled else { return }
+        
+        // Health data is local, but limit network requests across frequent wrist raises
+        if let last = lastRemoteRefresh, Date().timeIntervalSince(last) < Self.refreshInterval {
+            return
+        }
         await weatherService.requestLocation()
         await stockService.fetchStockPrice()
+        if !Task.isCancelled {
+            lastRemoteRefresh = Date()
+        }
     }
 }
