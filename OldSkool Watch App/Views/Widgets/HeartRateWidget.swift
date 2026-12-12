@@ -9,7 +9,7 @@ struct HeartRateWidget: TerminalWidget {
     
     var value: String { 
         if isLoading { return "..." }
-        return service.heartRate > 0 ? "\(service.heartRate)bpm" : "--"
+        return service.heartRate.map { "\($0)bpm" } ?? "--"
     }
     
     var body: some View {

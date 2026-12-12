@@ -10,7 +10,7 @@ struct StockWidget: TerminalWidget {
         if service.isLoading {
             return "..."
         }
-        return service.stockPrice == "?" ? "?" : "$\(service.stockPrice)"
+        return service.stockPrice == "--" ? "--" : "$\(service.stockPrice)"
     }
     
     var isLoading: Bool { service.isLoading }

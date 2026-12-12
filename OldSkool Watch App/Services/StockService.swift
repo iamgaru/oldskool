@@ -2,7 +2,7 @@ import Foundation
 
 @MainActor
 class StockService: ObservableObject {
-    @Published var stockPrice: String = "$2.45"
+    @Published var stockPrice: String = "--"
     @Published var stockSymbol: String = "QOR.AX"
     @Published var isLoading = false
     
@@ -13,7 +13,7 @@ class StockService: ObservableObject {
         
         guard let url = URL(string: "https://query1.finance.yahoo.com/v8/finance/chart/\(stockSymbol)") else {
             await MainActor.run {
-                self.stockPrice = "error"
+                self.stockPrice = "--"
                 self.isLoading = false
             }
             return
@@ -39,7 +39,7 @@ class StockService: ObservableObject {
             }
         } catch {
             await MainActor.run {
-                self.stockPrice = "error"
+                self.stockPrice = "--"
                 self.isLoading = false
             }
         }

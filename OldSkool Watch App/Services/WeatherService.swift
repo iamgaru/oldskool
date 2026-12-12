@@ -4,7 +4,7 @@ import CoreLocation
 
 @MainActor
 class OldSkoolWeatherService: NSObject, ObservableObject {
-    @Published var temperature: String = "72°F"
+    @Published var temperature: String = "--"
     @Published var condition: String = ""
     @Published var isLoading = false
     
