@@ -11,7 +11,22 @@ protocol TerminalWidget: View {
 }
 
 struct TerminalWidgetRow: View {
-    let widget: any TerminalWidget
+    private let label: String
+    private let title: String
+    private let value: String
+    private let isLoading: Bool
+    
+    /// True while dimmed with the wrist down
+    @Environment(\.isLuminanceReduced) private var isLuminanceReduced
+    
+    /// Reads the widget's values up front, inside the widget's own `body`,
+    /// so SwiftUI re-renders the row when the widget's state changes.
+    init(widget: any TerminalWidget) {
+        label = widget.label
+        title = widget.title
+        value = widget.value
+        isLoading = widget.isLoading
+    }
     
     var body: some View {
         HStack(spacing: 1) {
@@ -19,26 +34,27 @@ struct TerminalWidgetRow: View {
                 .font(TerminalTheme.primaryFont)
                 .foregroundColor(TerminalTheme.primaryTextColor)
             
-            Text(widget.label)
+            Text(label)
                 .font(TerminalTheme.primaryFont)
                 .foregroundColor(TerminalTheme.primaryTextColor)
                 .frame(width: 32, alignment: .leading)
             
-            Text(widget.title)
+            Text(title)
                 .font(TerminalTheme.primaryFont)
                 .foregroundColor(TerminalTheme.primaryTextColor)
             
-            if widget.isLoading {
+            if isLoading {
                 Text("...")
                     .font(TerminalTheme.primaryFont)
                     .foregroundColor(TerminalTheme.secondaryTextColor)
             } else {
-                Text(widget.value)
+                Text(value)
                     .font(TerminalTheme.primaryFont)
                     .foregroundColor(TerminalTheme.accentColor)
             }
         }
         .lineLimit(1)
+        .opacity(isLuminanceReduced ? 0.6 : 1)
         .minimumScaleFactor(0.4)
     }
 }

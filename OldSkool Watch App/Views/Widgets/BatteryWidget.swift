@@ -14,9 +14,9 @@ struct BatteryWidget: TerminalWidget {
         TerminalWidgetRow(widget: self)
             .onAppear {
                 updateBatteryLevel()
-                Timer.scheduledTimer(withTimeInterval: 30.0, repeats: true) { _ in
-                    updateBatteryLevel()
-                }
+            }
+            .onReceive(Timer.publish(every: 30.0, on: .main, in: .common).autoconnect()) { _ in
+                updateBatteryLevel()
             }
     }
     
@@ -25,7 +25,11 @@ struct BatteryWidget: TerminalWidget {
         device.isBatteryMonitoringEnabled = true
         
         let batteryValue = device.batteryLevel
-        let level = batteryValue >= 0 ? Int(batteryValue * 100) : 100
+        guard batteryValue >= 0 else {
+            batteryLevel = "--"
+            return
+        }
+        let level = Int((batteryValue * 100).rounded())
         let state = device.batteryState
         
         var stateString = ""

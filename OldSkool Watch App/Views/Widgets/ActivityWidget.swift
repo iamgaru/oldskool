@@ -11,7 +11,9 @@ struct ActivityWidget: TerminalWidget {
         if isLoading {
             return "..."
         }
-        return "\(service.activeEnergyBurned)/\(service.exerciseMinutes)/\(service.standHours)"
+        return [service.activeEnergyBurned, service.exerciseMinutes, service.standHours]
+            .map { $0.map { "\($0)" } ?? "--" }
+            .joined(separator: "/")
     }
     
     var body: some View {

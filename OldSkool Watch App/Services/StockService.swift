@@ -2,18 +2,19 @@ import Foundation
 
 @MainActor
 class StockService: ObservableObject {
-    @Published var stockPrice: String = "$2.45"
-    @Published var stockSymbol: String = "QOR.AX"
+    @Published var stockPrice: String = "--"
+    @Published var stockSymbol: String = "AXQ.AX"
     @Published var isLoading = false
     
     private let session = URLSession.shared
     
     func fetchStockPrice() async {
-        isLoading = true
+        // Keep showing the last price during a background refresh
+        isLoading = stockPrice == "--"
         
         guard let url = URL(string: "https://query1.finance.yahoo.com/v8/finance/chart/\(stockSymbol)") else {
             await MainActor.run {
-                self.stockPrice = "error"
+                self.stockPrice = "--"
                 self.isLoading = false
             }
             return
@@ -38,8 +39,13 @@ class StockService: ObservableObject {
                 }
             }
         } catch {
+            // Interrupted by the app leaving the foreground: keep the last price
+            if Task.isCancelled {
+                isLoading = false
+                return
+            }
             await MainActor.run {
-                self.stockPrice = "error"
+                self.stockPrice = "--"
                 self.isLoading = false
             }
         }

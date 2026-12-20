@@ -13,8 +13,10 @@ OldSkool displays system information, health metrics, weather, and more in a cla
 - **Terminal Aesthetic**: Monospace fonts, green text on black background, hidden status bar for full immersion
 - **9 Data Widgets**: Time, date, battery, weather, steps, heart rate, activity rings, stock prices, and system info
 - **Modern Format**: Clean ">LABEL SYMBOL VALUE" display with 4-letter labels and Unicode symbols
-- **Australian Stocks**: QOR.AX tracking (customizable)
+- **Australian Stocks**: AXQ.AX tracking (customizable)
 - **Smart Fallbacks**: Shows "--" for unavailable data instead of errors
+- **Always On**: Stays on screen, dimmed, when you lower your wrist (up to an hour at a time)
+- **Auto Refresh**: Updates when you raise your wrist and every five minutes while open
 - **Modern APIs**: Built with SwiftUI, async/await, HealthKit, WeatherKit
 - **No Dependencies**: 100% native Swift implementation
 - **Series 7+ Optimized**: Takes advantage of larger screen real estate
@@ -36,22 +38,26 @@ OldSkool displays system information, health metrics, weather, and more in a cla
 The app displays information in a clean terminal-style format:
 
 ```
->TIME 🕒 3:14:15 PM
->DATE 📅 Jul 05, 2025  
->BATT 🔋 85%
->WTHR 🌤️ 22°C
->STEP 👟 8,247
->RATE ❤️ 68 bpm
->MOVE 🎯 Move: 245/400
->STKD 📈 QOR.AX: $8.42
->SYST ⚙️ watchOS 11.5
+>TIME 🕰️ 4:06pm
+>DATE 📅 Dec 20
+>BATT 🔋 60%
+>TEMP 🌡️ 29°C
+>STEP 👣 7377
+>BEAT ❤️ 90bpm
+>ACTV 🏃 475/30/9
+>AXQ  📈 $2.42
+>SYS  💻 wOS27.2.1
 ```
+
+`ACTV` shows active calories / exercise minutes / stand hours.
 
 ## Permissions
 
 The app requests access to:
 - **HealthKit**: For activity rings, step count, and heart rate data
 - **Location**: For weather information via WeatherKit
+
+WeatherKit must be enabled for the App ID under both **Capabilities** and **App Services** in Certificates, Identifiers & Profiles, or the temperature shows `?`.
 
 ## Development
 

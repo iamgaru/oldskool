@@ -5,11 +5,11 @@ import HealthKit
 class HealthService: ObservableObject {
     private let healthStore = HKHealthStore()
     
-    @Published var stepCount: Int = 8247
-    @Published var heartRate: Int = 72
-    @Published var activeEnergyBurned: Int = 245
-    @Published var exerciseMinutes: Int = 30
-    @Published var standHours: Int = 8
+    @Published var stepCount: Int?
+    @Published var heartRate: Int?
+    @Published var activeEnergyBurned: Int?
+    @Published var exerciseMinutes: Int?
+    @Published var standHours: Int?
     
     private let stepType = HKQuantityType.quantityType(forIdentifier: .stepCount)!
     private let heartRateType = HKQuantityType.quantityType(forIdentifier: .heartRate)!
@@ -37,7 +37,7 @@ class HealthService: ObservableObject {
             await fetchAllData()
         } catch {
             print("Failed to request HealthKit permissions: \(error)")
-            // Even if permissions fail, keep default values
+            // Values stay nil, so widgets show a placeholder
         }
     }
     
@@ -64,8 +64,8 @@ class HealthService: ObservableObject {
                     if let sum = result?.sumQuantity()?.doubleValue(for: HKUnit.count()) {
                         self.stepCount = Int(sum)
                     } else {
-                        // Use default value for simulator/no data
-                        self.stepCount = 8247
+                        // No data: widgets show a placeholder
+                        self.stepCount = nil
                     }
                     continuation.resume()
                 }
@@ -88,8 +88,8 @@ class HealthService: ObservableObject {
                         let rate = sample.quantity.doubleValue(for: HKUnit(from: "count/min"))
                         self.heartRate = Int(rate)
                     } else {
-                        // Use default value for simulator/no data
-                        self.heartRate = 72
+                        // No data: widgets show a placeholder
+                        self.heartRate = nil
                     }
                     continuation.resume()
                 }
@@ -108,11 +108,11 @@ class HealthService: ObservableObject {
                                     quantitySamplePredicate: predicate,
                                     options: .cumulativeSum) { _, result, _ in
             DispatchQueue.main.async {
-                if let sum = result?.sumQuantity()?.doubleValue(for: HKUnit.kilocalorie()), sum > 0 {
+                if let sum = result?.sumQuantity()?.doubleValue(for: HKUnit.kilocalorie()) {
                     self.activeEnergyBurned = Int(sum)
                 } else {
-                    // Use default value for simulator/no data
-                    self.activeEnergyBurned = 245
+                    // No data: widgets show a placeholder
+                    self.activeEnergyBurned = nil
                 }
             }
         }
@@ -129,11 +129,11 @@ class HealthService: ObservableObject {
                                     quantitySamplePredicate: predicate,
                                     options: .cumulativeSum) { _, result, _ in
             DispatchQueue.main.async {
-                if let sum = result?.sumQuantity()?.doubleValue(for: HKUnit.minute()), sum > 0 {
+                if let sum = result?.sumQuantity()?.doubleValue(for: HKUnit.minute()) {
                     self.exerciseMinutes = Int(sum)
                 } else {
-                    // Use default value for simulator/no data
-                    self.exerciseMinutes = 30
+                    // No data: widgets show a placeholder
+                    self.exerciseMinutes = nil
                 }
             }
         }
@@ -151,11 +151,14 @@ class HealthService: ObservableObject {
                                 limit: HKObjectQueryNoLimit,
                                 sortDescriptors: nil) { _, samples, _ in
             DispatchQueue.main.async {
-                if let count = samples?.count, count > 0 {
-                    self.standHours = count
+                if let samples = samples as? [HKCategorySample], !samples.isEmpty {
+                    // Idle hours are recorded as samples too, so count only stood hours
+                    self.standHours = samples.filter {
+                        $0.value == HKCategoryValueAppleStandHour.stood.rawValue
+                    }.count
                 } else {
-                    // Use default value for simulator/no data
-                    self.standHours = 8
+                    // No data: widgets show a placeholder
+                    self.standHours = nil
                 }
             }
         }

@@ -9,7 +9,7 @@ struct StepsWidget: TerminalWidget {
     
     var value: String { 
         if isLoading { return "..." }
-        return service.stepCount > 0 ? "\(service.stepCount)" : "--"
+        return service.stepCount.map { "\($0)" } ?? "--"
     }
     
     var body: some View {
