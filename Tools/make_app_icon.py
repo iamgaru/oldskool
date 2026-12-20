@@ -1,4 +1,4 @@
-"""Draws the OldSkool app icon: a green ">" prompt and yellow cursor on black.
+"""Draws the OldSkool app icon: a green ">" prompt and white cursor on black.
 
 Usage: python3 Tools/make_app_icon.py "OldSkool Watch App/Assets.xcassets/AppIcon.appiconset/AppIcon.png" preview.png
 Needs Pillow and macOS (uses the system SF Mono font). The preview shows the circular watchOS crop.
@@ -8,7 +8,7 @@ from PIL import Image, ImageDraw, ImageFont, ImageFilter
 
 SIZE = 1024
 GREEN = (48, 209, 88)     # watchOS system green, as used for labels
-YELLOW = (255, 214, 10)   # watchOS system yellow, as used for values
+CURSOR = (245, 245, 245)   # near-white cursor
 
 def render(out, preview):
     font = ImageFont.truetype("/System/Library/Fonts/SFNSMono.ttf", 560)
@@ -27,7 +27,7 @@ def render(out, preview):
     y0 = (SIZE - gh) // 2 - 10
     d.text((x0 - l, y0 - t), ">", font=font, fill=GREEN)
     cy = y0 + gh - cursor_h          # cursor sits on the prompt's baseline
-    d.rectangle([x0 + gw + gap, cy, x0 + gw + gap + cursor_w, cy + cursor_h], fill=YELLOW)
+    d.rectangle([x0 + gw + gap, cy, x0 + gw + gap + cursor_w, cy + cursor_h], fill=CURSOR)
 
     img = Image.new("RGBA", (SIZE, SIZE), (0, 0, 0, 255))
     # Soft phosphor glow behind the glyphs
