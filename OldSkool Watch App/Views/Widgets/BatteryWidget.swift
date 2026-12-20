@@ -2,20 +2,16 @@ import SwiftUI
 import WatchKit
 
 struct BatteryWidget: TerminalWidget {
-    let id = "battery"
     let label = "BATT"
     let title = "🔋"
-    @State private var batteryLevel = ""
-    @State var isLoading = false
+    @State private var batteryLevel = "--"
     
     var value: String { batteryLevel }
     
     var body: some View {
         TerminalWidgetRow(widget: self)
-            .onAppear {
-                updateBatteryLevel()
-            }
-            .onReceive(Timer.publish(every: 30.0, on: .main, in: .common).autoconnect()) { _ in
+            .onAppear(perform: updateBatteryLevel)
+            .onReceive(Timer.publish(every: 30, on: .main, in: .common).autoconnect()) { _ in
                 updateBatteryLevel()
             }
     }
@@ -24,32 +20,17 @@ struct BatteryWidget: TerminalWidget {
         let device = WKInterfaceDevice.current()
         device.isBatteryMonitoringEnabled = true
         
-        let batteryValue = device.batteryLevel
-        guard batteryValue >= 0 else {
+        guard device.batteryLevel >= 0 else {
             batteryLevel = "--"
             return
         }
-        let level = Int((batteryValue * 100).rounded())
-        let state = device.batteryState
+        let level = Int((device.batteryLevel * 100).rounded())
         
-        var stateString = ""
-        switch state {
-        case .charging:
-            stateString = " (charging)"
-        case .full:
-            stateString = " (full)"
-        case .unplugged:
-            stateString = ""
-        case .unknown:
-            stateString = " (?)"
-        @unknown default:
-            stateString = ""
+        switch device.batteryState {
+        case .charging: batteryLevel = "\(level)% (charging)"
+        case .full: batteryLevel = "\(level)% (full)"
+        case .unknown: batteryLevel = "\(level)% (?)"
+        default: batteryLevel = "\(level)%"
         }
-        
-        batteryLevel = "\(level)%\(stateString)"
-    }
-    
-    func refresh() async {
-        updateBatteryLevel()
     }
 }

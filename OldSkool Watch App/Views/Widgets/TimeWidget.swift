@@ -1,40 +1,19 @@
 import SwiftUI
 
 struct TimeWidget: TerminalWidget {
-    let id = "time"
     let label = "TIME"
     let title = "🕰️"
-    @State private var currentTime = ""
-    @State var isLoading = false
     
-    var value: String { 
-        if currentTime.isEmpty {
-            let formatter = DateFormatter()
-            formatter.timeStyle = .short
-            formatter.dateStyle = .none
-            return formatter.string(from: Date())
-        }
-        return currentTime 
-    }
+    var value: String { Self.format(Date()) }
     
     var body: some View {
-        TerminalWidgetRow(widget: self)
-            .onAppear {
-                updateTime()
-            }
-            .onReceive(Timer.publish(every: 1.0, on: .main, in: .common).autoconnect()) { _ in
-                updateTime()
-            }
+        // Updates on the minute, including while dimmed with the wrist down
+        TimelineView(.everyMinute) { context in
+            TerminalWidgetRow(label: label, title: title, value: Self.format(context.date))
+        }
     }
     
-    private func updateTime() {
-        let formatter = DateFormatter()
-        formatter.timeStyle = .short
-        formatter.dateStyle = .none
-        currentTime = formatter.string(from: Date())
-    }
-    
-    func refresh() async {
-        updateTime()
+    private static func format(_ date: Date) -> String {
+        date.formatted(date: .omitted, time: .shortened)
     }
 }

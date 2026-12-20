@@ -9,7 +9,7 @@ import Testing
 @testable import OldSkool_Watch_App
 
 @MainActor
-struct OldSkool_Watch_AppTests {
+struct WidgetValueTests {
 
     @Test func healthWidgetsShowPlaceholdersWithoutData() {
         let service = HealthService()
@@ -30,13 +30,44 @@ struct OldSkool_Watch_AppTests {
     }
 
     @Test func stockWidgetOnlyAddsDollarSignToPrices() {
-        let service = StockService()
+        let service = StockService(symbol: "AXQ.AX")
         #expect(StockWidget(service: service).value == "--")
-        service.stockPrice = "8.42"
+        service.price = "8.42"
         #expect(StockWidget(service: service).value == "$8.42")
+    }
+
+    @Test func changingTickerClearsOldPriceAndRelabelsRow() {
+        let service = StockService(symbol: "AXQ.AX")
+        service.price = "2.42"
+        service.setSymbol("BHP.AX")
+        #expect(StockWidget(service: service).value == "--")
+        #expect(StockWidget(service: service).label == "BHP")
     }
 
     @Test func weatherWidgetShowsPlaceholderBeforeLoading() {
         #expect(WeatherWidget(service: OldSkoolWeatherService()).value == "--")
+    }
+}
+
+struct AppSettingsTests {
+
+    @Test func tickersAreUppercasedWithoutSpaces() {
+        #expect(AppSettings.normalizedTicker(" axq.ax ") == "AXQ.AX")
+        #expect(AppSettings.normalizedTicker("brk b") == "BRKB")
+    }
+
+    @Test func stockLabelDropsExchangeAndFitsFourCharacters() {
+        #expect(AppSettings.stockLabel(for: "AXQ.AX") == "AXQ")
+        #expect(AppSettings.stockLabel(for: "AAPL") == "AAPL")
+        #expect(AppSettings.stockLabel(for: "GOOGL") == "GOOG")
+    }
+
+    @Test func hiddenRowsRoundTripAndIgnoreUnknownValues() {
+        let hidden: Set<WidgetKind> = [.stock, .battery]
+        let stored = AppSettings.storedValue(forHidden: hidden)
+        #expect(stored == "battery,stock")
+        #expect(AppSettings.hiddenWidgets(from: stored) == hidden)
+        #expect(AppSettings.hiddenWidgets(from: "stock,removedRow") == [.stock])
+        #expect(AppSettings.hiddenWidgets(from: "").isEmpty)
     }
 }

@@ -1,25 +1,10 @@
 import SwiftUI
 
 struct StockWidget: TerminalWidget {
-    let id = "stock"
-    let label = "AXQ "
     let title = "📈"
     @ObservedObject var service: StockService
     
-    var value: String { 
-        if service.isLoading {
-            return "..."
-        }
-        return service.stockPrice == "--" ? "--" : "$\(service.stockPrice)"
-    }
-    
+    var label: String { AppSettings.stockLabel(for: service.symbol) }
+    var value: String { service.needsData ? "--" : "$\(service.price)" }
     var isLoading: Bool { service.isLoading }
-    
-    var body: some View {
-        TerminalWidgetRow(widget: self)
-    }
-    
-    func refresh() async {
-        await service.fetchStockPrice()
-    }
 }
