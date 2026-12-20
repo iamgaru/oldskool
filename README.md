@@ -23,7 +23,7 @@ Inspired by [TermiWatch](https://github.com/kuglee/TermiWatch), rebuilt from scr
 - **Terminal look**: monospace green labels, yellow values, black background
 - **Your rows, your order**: add, remove and reorder up to 10 rows
 - **Several stocks**: up to 4 stock rows, each with its own ticker
-- **Always on**: stays on screen, dimmed, when you lower your wrist (up to an hour at a time)
+- **Always on**: stays on screen, dimmed, when you lower your wrist
 - **Live data**: refreshes when you raise your wrist and every five minutes while open
 - **Honest values**: shows `--` when there is no data, never made-up numbers
 - **Standalone**: a watch-only app; it does not need an iPhone app
@@ -60,7 +60,11 @@ Changes apply as soon as you close Settings. Removed rows stop fetching data.
 
 ### Always on
 
-With OldSkool open, lowering your wrist dims the screen instead of returning to the watch face. watchOS limits this to an hour; after that, open OldSkool again to start another hour.
+With OldSkool open, lowering your wrist dims the screen and keeps the rows visible. By default watchOS returns to the watch face after 2 minutes. To keep OldSkool up for longer:
+
+1. On your iPhone, open the **Watch** app.
+2. Go to **General > Return to Clock** (on some versions, **Clock > Return to Clock**).
+3. Tap **OldSkool** and choose **After 1 hour**.
 
 ### Permissions
 
@@ -142,7 +146,7 @@ OldSkool Watch App/
 ├── Views/Settings/            Row list, add row, row editor
 ├── Views/Widgets/             One file per row type
 ├── Services/                  HealthKit, WeatherKit, stock prices
-└── Utilities/                 Theme, always-on session
+└── Utilities/                 Theme
 OldSkool Watch AppTests/       Unit tests (Swift Testing)
 Tools/make_app_icon.py         Draws the app icon
 ```

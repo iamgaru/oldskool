@@ -35,7 +35,7 @@ xcodebuild -project OldSkool.xcodeproj -scheme "OldSkool Watch App" -destination
 - **WidgetKind**: The available rows, in display order
 - **AppSettings / SettingsView**: Stock ticker and which rows are shown, stored with `@AppStorage`
 - **Services**: `HealthService`, `OldSkoolWeatherService`, `StockService` (all `@MainActor`)
-- **ExtendedSessionManager**: Mindfulness extended runtime session that keeps the app on screen, dimmed, with the wrist down (up to an hour per session)
+- **Always on**: no extended runtime session (App Review allows those only for their intended use). Rows dim with `isLuminanceReduced`; users set Return to Clock to 1 hour for OldSkool
 - **TerminalTheme**: Consistent styling (monospace font, green text)
 
 ### Rows
@@ -77,8 +77,7 @@ OldSkool/
 │   │   └── Widgets/               # One file per row
 │   ├── Services/                  # HealthKit, WeatherKit, stock data
 │   └── Utilities/
-│       ├── TerminalTheme.swift    # Styling constants
-│       └── ExtendedSessionManager.swift # Always-on session
+│       └── TerminalTheme.swift    # Styling constants
 ├── OldSkool Watch AppTests/       # Swift Testing unit tests
 └── OldSkool.xcodeproj
 ```

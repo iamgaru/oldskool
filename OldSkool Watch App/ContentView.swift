@@ -9,7 +9,6 @@ struct ContentView: View {
     @StateObject private var healthService = HealthService()
     @StateObject private var weatherService = OldSkoolWeatherService()
     @StateObject private var stockService = StockService()
-    @StateObject private var sessionManager = ExtendedSessionManager()
     
     @State private var lastRemoteRefresh: Date?
     @State private var isShowingSettings = false
@@ -42,10 +41,6 @@ struct ContentView: View {
         // (inactive), and is cancelled when the app goes to the background.
         .task(id: scenePhase) {
             guard scenePhase != .background else { return }
-            if scenePhase == .active {
-                // Sessions can only start while the app is active
-                sessionManager.start()
-            }
             while !Task.isCancelled {
                 await refreshAllWidgets()
                 try? await Task.sleep(nanoseconds: UInt64(Self.refreshInterval * 1_000_000_000))
