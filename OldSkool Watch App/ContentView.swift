@@ -47,13 +47,16 @@ struct ContentView: View {
         await healthService.requestPermissions()
         guard !Task.isCancelled else { return }
         
-        // Health data is local, but limit network requests across frequent wrist raises
-        if let last = lastRemoteRefresh, Date().timeIntervalSince(last) < Self.refreshInterval {
-            return
+        // Health data is local, but limit network requests across frequent wrist raises.
+        // A row that has not loaded yet is always retried.
+        let isStale = lastRemoteRefresh.map { Date().timeIntervalSince($0) >= Self.refreshInterval } ?? true
+        if isStale || weatherService.needsData {
+            await weatherService.requestLocation()
         }
-        await weatherService.requestLocation()
-        await stockService.fetchStockPrice()
-        if !Task.isCancelled {
+        if isStale || stockService.stockPrice == "--" {
+            await stockService.fetchStockPrice()
+        }
+        if isStale && !Task.isCancelled {
             lastRemoteRefresh = Date()
         }
     }

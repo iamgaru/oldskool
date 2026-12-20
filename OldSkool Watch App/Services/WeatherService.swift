@@ -8,6 +8,9 @@ class OldSkoolWeatherService: NSObject, ObservableObject {
     @Published var condition: String = ""
     @Published var isLoading = false
     
+    /// True until a temperature has loaded, so callers know to retry
+    var needsData: Bool { temperature == "--" || temperature == "?" }
+    
     private let locationManager = CLLocationManager()
     private var currentLocation: CLLocation?
     
@@ -18,9 +21,26 @@ class OldSkoolWeatherService: NSObject, ObservableObject {
     
     func requestLocation() async {
         // Keep showing the last temperature during a background refresh
-        isLoading = temperature == "--" || temperature == "?"
-        locationManager.requestWhenInUseAuthorization()
-        locationManager.requestLocation()
+        isLoading = needsData
+        
+        switch locationManager.authorizationStatus {
+        case .notDetermined:
+            // Weather loads once the user answers the prompt
+            locationManager.requestWhenInUseAuthorization()
+        case .denied, .restricted:
+            print("[Weather] Location access denied")
+            temperature = "?"
+            condition = "no location access"
+            isLoading = false
+        default:
+            // A recent fix is good enough for weather and avoids waiting on GPS
+            if let recent = locationManager.location, recent.timestamp.timeIntervalSinceNow > -15 * 60 {
+                currentLocation = recent
+                await fetchWeather()
+            } else {
+                locationManager.requestLocation()
+            }
+        }
     }
     
     private func fetchWeather() async {
@@ -40,6 +60,7 @@ class OldSkoolWeatherService: NSObject, ObservableObject {
                 self.isLoading = false
             }
         } catch {
+            print("[Weather] WeatherKit request failed: \(error)")
             await MainActor.run {
                 self.temperature = "?"
                 self.condition = "unavailable"
@@ -59,7 +80,24 @@ extension OldSkoolWeatherService: CLLocationManagerDelegate {
         }
     }
     
+    func locationManagerDidChangeAuthorization(_ manager: CLLocationManager) {
+        switch manager.authorizationStatus {
+        case .authorizedWhenInUse, .authorizedAlways:
+            manager.requestLocation()
+        case .denied, .restricted:
+            Task { @MainActor in
+                print("[Weather] Location access denied")
+                self.temperature = "?"
+                self.condition = "no location access"
+                self.isLoading = false
+            }
+        default:
+            break
+        }
+    }
+    
     func locationManager(_ manager: CLLocationManager, didFailWithError error: Error) {
+        print("[Weather] Location request failed: \(error)")
         Task { @MainActor in
             self.temperature = "?"
             self.condition = "location error"
