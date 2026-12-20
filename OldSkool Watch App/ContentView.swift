@@ -9,6 +9,7 @@ struct ContentView: View {
     @StateObject private var healthService = HealthService()
     @StateObject private var weatherService = OldSkoolWeatherService()
     @StateObject private var stockService = StockService()
+    @StateObject private var sessionManager = ExtendedSessionManager()
     
     var body: some View {
         ZStack {
@@ -33,9 +34,14 @@ struct ContentView: View {
             }
         }
         .ignoresSafeArea(.all)
-        // Restarts on every wake; cancelled when the app leaves the foreground
+        // Restarts on every wake. Keeps running while dimmed with the wrist down
+        // (inactive), and is cancelled when the app goes to the background.
         .task(id: scenePhase) {
-            guard scenePhase == .active else { return }
+            guard scenePhase != .background else { return }
+            if scenePhase == .active {
+                // Sessions can only start while the app is active
+                sessionManager.start()
+            }
             while !Task.isCancelled {
                 await refreshAllWidgets()
                 try? await Task.sleep(nanoseconds: UInt64(Self.refreshInterval * 1_000_000_000))

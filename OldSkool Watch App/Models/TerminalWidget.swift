@@ -16,6 +16,9 @@ struct TerminalWidgetRow: View {
     private let value: String
     private let isLoading: Bool
     
+    /// True while dimmed with the wrist down
+    @Environment(\.isLuminanceReduced) private var isLuminanceReduced
+    
     /// Reads the widget's values up front, inside the widget's own `body`,
     /// so SwiftUI re-renders the row when the widget's state changes.
     init(widget: any TerminalWidget) {
@@ -51,6 +54,7 @@ struct TerminalWidgetRow: View {
             }
         }
         .lineLimit(1)
+        .opacity(isLuminanceReduced ? 0.6 : 1)
         .minimumScaleFactor(0.4)
     }
 }
