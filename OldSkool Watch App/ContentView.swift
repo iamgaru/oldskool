@@ -5,13 +5,9 @@ struct ContentView: View {
     
     @Environment(\.scenePhase) private var scenePhase
     @AppStorage(RowLayout.storageKey) private var layoutValue = ""
-    
-    @StateObject private var healthService = HealthService()
-    @StateObject private var weatherService = OldSkoolWeatherService()
-    @StateObject private var stockService = StockService()
-    
-    @State private var lastRemoteRefresh: Date?
     @State private var isShowingSettings = false
+    
+    private let model = AppModel.shared
     
     private var layout: RowLayout { RowLayout(storedValue: layoutValue) }
     
@@ -33,16 +29,21 @@ struct ContentView: View {
         .sheet(isPresented: $isShowingSettings) {
             SettingsView()
         }
-        // Load data for rows added or changed in Settings
-        .onChange(of: layoutValue) { _ in
-            Task { await refreshAllWidgets() }
+        // Rows added, removed or reordered in Settings
+        .onChange(of: layoutValue) {
+            model.publishSnapshot()
+            Task { await model.refresh() }
         }
         // Restarts on every wake. Keeps running while dimmed with the wrist down
         // (inactive), and is cancelled when the app goes to the background.
         .task(id: scenePhase) {
-            guard scenePhase != .background else { return }
+            if scenePhase == .background {
+                model.publishSnapshot()
+                model.scheduleBackgroundRefresh()
+                return
+            }
             while !Task.isCancelled {
-                await refreshAllWidgets()
+                await model.refresh()
                 try? await Task.sleep(nanoseconds: UInt64(Self.refreshInterval * 1_000_000_000))
             }
         }
@@ -54,36 +55,12 @@ struct ContentView: View {
         case .time: TimeWidget()
         case .date: DateWidget()
         case .battery: BatteryWidget()
-        case .weather: WeatherWidget(service: weatherService)
-        case .steps: StepsWidget(service: healthService)
-        case .heartRate: HeartRateWidget(service: healthService)
-        case .activity: ActivityWidget(service: healthService)
-        case .stock: StockWidget(service: stockService, ticker: config.ticker ?? "")
+        case .weather: WeatherWidget(service: model.weather)
+        case .steps: StepsWidget(service: model.health)
+        case .heartRate: HeartRateWidget(service: model.health)
+        case .activity: ActivityWidget(service: model.health)
+        case .stock: StockWidget(service: model.stocks, ticker: config.ticker ?? "")
         case .system: SystemWidget()
-        }
-    }
-    
-    /// Refreshes only the rows that are shown.
-    private func refreshAllWidgets() async {
-        let layout = layout
-        
-        if layout.rows.contains(where: { $0.kind.usesHealthData }) {
-            await healthService.refresh()
-        }
-        guard !Task.isCancelled else { return }
-        
-        // Health data is local, but limit network requests across frequent wrist raises.
-        // A row that has not loaded yet is always retried.
-        let isStale = lastRemoteRefresh.map { Date().timeIntervalSince($0) >= Self.refreshInterval } ?? true
-        if layout.contains(.weather), isStale || weatherService.needsData {
-            await weatherService.refresh()
-        }
-        let tickers = layout.stockTickers
-        if !tickers.isEmpty, isStale || tickers.contains(where: stockService.needsData) {
-            await stockService.fetchPrices(for: tickers)
-        }
-        if isStale && !Task.isCancelled {
-            lastRemoteRefresh = Date()
         }
     }
 }

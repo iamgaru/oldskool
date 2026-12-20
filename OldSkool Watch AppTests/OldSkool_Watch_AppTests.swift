@@ -86,7 +86,7 @@ struct RowLayoutTests {
     }
 
     @Test func layoutSurvivesStorage() {
-        var layout = RowLayout.standard()
+        var layout = RowLayout(rows: [RowConfig(kind: .time), RowConfig(kind: .date)])
         layout.add(.stock, ticker: "bhp.ax")
         layout.move(fromOffsets: [layout.rows.count - 1], toOffset: 0)
         let restored = RowLayout(storedValue: layout.storedValue, defaults: emptyDefaults())
@@ -127,14 +127,13 @@ struct RowLayoutTests {
         #expect(layout.stockTickers.count == RowLayout.maxStocks)
     }
 
-    @Test func layoutStopsAtTenRows() {
+    @Test func layoutStopsAtNineRows() {
         var layout = RowLayout.standard()
-        let result11 = layout.add(.stock, ticker: "BHP.AX")
-        #expect(result11)
+        #expect(layout.rows.count == RowLayout.maxRows)
         #expect(layout.isFull)
         #expect(layout.addableKinds.isEmpty)
-        let result12 = layout.add(.stock, ticker: "CBA.AX")
-        #expect(!result12)
+        let added = layout.add(.stock, ticker: "BHP.AX")
+        #expect(!added)
     }
 
     @Test func tickerCanBeChangedButNotToOneAlreadyShown() {
@@ -162,5 +161,29 @@ struct RowLayoutTests {
         layout.remove(rowWithID: steps)
         #expect(layout.rows.map(\.kind) == [.time, .date])
         #expect(layout.canAdd(.steps))
+    }
+}
+
+struct WidgetSnapshotTests {
+
+    private func rows(_ count: Int) -> [WidgetSnapshot.Row] {
+        (1...count).map { WidgetSnapshot.Row(kind: "stock", label: "R\($0)", symbol: "", value: "\($0)") }
+    }
+
+    @Test func pagesSplitRowsIntoThrees() {
+        let snapshot = WidgetSnapshot(rows: rows(7), updated: .now)
+        #expect(snapshot.rows(onPage: 0).map(\.label) == ["R1", "R2", "R3"])
+        #expect(snapshot.rows(onPage: 1).map(\.label) == ["R4", "R5", "R6"])
+        #expect(snapshot.rows(onPage: 2).map(\.label) == ["R7"])
+        #expect(snapshot.rows(onPage: 3).isEmpty)
+    }
+
+    @Test func snapshotSurvivesStorage() {
+        let name = "WidgetSnapshotTests-\(UUID())"
+        let defaults = UserDefaults(suiteName: name)!
+        defer { defaults.removePersistentDomain(forName: name) }
+        let snapshot = WidgetSnapshot(rows: rows(2), updated: Date(timeIntervalSince1970: 1000))
+        snapshot.save(to: defaults)
+        #expect(WidgetSnapshot.load(from: defaults) == snapshot)
     }
 }

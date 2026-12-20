@@ -17,20 +17,22 @@ struct BatteryWidget: TerminalWidget {
     }
     
     private func updateBatteryLevel() {
+        batteryLevel = Self.currentLevel()
+    }
+    
+    /// e.g. "60%", "85% (charging)", or "--" when unknown
+    static func currentLevel() -> String {
         let device = WKInterfaceDevice.current()
         device.isBatteryMonitoringEnabled = true
         
-        guard device.batteryLevel >= 0 else {
-            batteryLevel = "--"
-            return
-        }
+        guard device.batteryLevel >= 0 else { return "--" }
         let level = Int((device.batteryLevel * 100).rounded())
         
         switch device.batteryState {
-        case .charging: batteryLevel = "\(level)% (charging)"
-        case .full: batteryLevel = "\(level)% (full)"
-        case .unknown: batteryLevel = "\(level)% (?)"
-        default: batteryLevel = "\(level)%"
+        case .charging: return "\(level)% (charging)"
+        case .full: return "\(level)% (full)"
+        case .unknown: return "\(level)% (?)"
+        default: return "\(level)%"
         }
     }
 }

@@ -17,7 +17,7 @@ final class OldSkoolWeatherService: NSObject, ObservableObject {
     /// Retries for a missing temperature happen on every wake; space them out
     private static let retryInterval: TimeInterval = 60
     /// A recent location fix is good enough for weather and avoids waiting on GPS
-    private static let maxLocationAge: TimeInterval = 15 * 60
+    private static let maxLocationAge: TimeInterval = 60 * 60
     
     private static let formatter: MeasurementFormatter = {
         let formatter = MeasurementFormatter()

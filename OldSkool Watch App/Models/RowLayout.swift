@@ -16,8 +16,8 @@ struct RowConfig: Codable, Identifiable, Hashable {
 /// The rows the user has chosen, in order, and the rules for changing them.
 struct RowLayout: Equatable {
     static let storageKey = "rowLayout"
-    /// What fits on screen at a readable size
-    static let maxRows = 10
+    /// Three complication pages of three rows each
+    static let maxRows = 9
     /// Each stock is a separate network request
     static let maxStocks = 4
     
