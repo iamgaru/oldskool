@@ -2,7 +2,7 @@ import SwiftUI
 
 struct DateWidget: TerminalWidget {
     let label = "DATE"
-    let title = "📅"
+    let title = WidgetKind.date.symbol
     
     private static let formatter: DateFormatter = {
         let formatter = DateFormatter()

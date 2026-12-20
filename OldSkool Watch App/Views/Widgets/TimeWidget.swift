@@ -2,7 +2,7 @@ import SwiftUI
 
 struct TimeWidget: TerminalWidget {
     let label = "TIME"
-    let title = "🕰️"
+    let title = WidgetKind.time.symbol
     
     var value: String { Self.format(Date()) }
     

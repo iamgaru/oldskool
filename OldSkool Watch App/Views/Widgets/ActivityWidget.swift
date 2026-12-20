@@ -3,7 +3,7 @@ import SwiftUI
 /// Active calories / exercise minutes / stand hours
 struct ActivityWidget: TerminalWidget {
     let label = "ACTV"
-    let title = "🏃"
+    let title = WidgetKind.activity.symbol
     @ObservedObject var service: HealthService
     
     var value: String {

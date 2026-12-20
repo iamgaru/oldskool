@@ -1,0 +1,85 @@
+import SwiftUI
+
+/// Screens inside Settings
+enum SettingsRoute: Hashable {
+    case editRow(RowConfig.ID)
+    case addRow
+    case addStock
+}
+
+/// Opened with a long press on the main screen. Lists the rows in order;
+/// rows can be dragged, swiped away, opened to edit, or added.
+struct SettingsView: View {
+    @AppStorage(RowLayout.storageKey) private var layoutValue = ""
+    @State private var path: [SettingsRoute] = []
+    
+    private var layout: RowLayout { RowLayout(storedValue: layoutValue) }
+    
+    var body: some View {
+        NavigationStack(path: $path) {
+            List {
+                Section {
+                    ForEach(layout.rows) { row in
+                        NavigationLink(value: SettingsRoute.editRow(row.id)) {
+                            RowSummary(row: row)
+                        }
+                    }
+                    .onMove { source, destination in
+                        update { $0.move(fromOffsets: source, toOffset: destination) }
+                    }
+                    .onDelete { offsets in
+                        update { $0.remove(atOffsets: offsets) }
+                    }
+                } header: {
+                    Text("Rows")
+                } footer: {
+                    Text("\(layout.rows.count) of \(RowLayout.maxRows). Hold and drag to reorder, swipe to remove.")
+                }
+                
+                Section {
+                    NavigationLink(value: SettingsRoute.addRow) {
+                        Label("Add row", systemImage: "plus")
+                    }
+                    .disabled(layout.addableKinds.isEmpty)
+                } footer: {
+                    if layout.isFull {
+                        Text("Remove a row to add another.")
+                    }
+                }
+            }
+            .navigationTitle("Rows")
+            .navigationDestination(for: SettingsRoute.self) { route in
+                switch route {
+                case .editRow(let id):
+                    RowEditorView(rowID: id) { path.removeAll() }
+                case .addRow:
+                    AddRowView { path.removeAll() }
+                case .addStock:
+                    StockTickerView(rowID: nil) { path.removeAll() }
+                }
+            }
+        }
+        .font(.system(.body, design: .monospaced))
+        .tint(TerminalTheme.primaryTextColor)
+    }
+    
+    private func update(_ change: (inout RowLayout) -> Void) {
+        var layout = layout
+        change(&layout)
+        layoutValue = layout.storedValue
+    }
+}
+
+/// A row as it appears in Settings lists, e.g. "STEP Steps".
+struct RowSummary: View {
+    let row: RowConfig
+    
+    var body: some View {
+        HStack {
+            Text(row.kind.symbol)
+            Text(row.displayName)
+                .lineLimit(1)
+                .minimumScaleFactor(0.6)
+        }
+    }
+}

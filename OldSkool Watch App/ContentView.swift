@@ -4,8 +4,7 @@ struct ContentView: View {
     private static let refreshInterval: TimeInterval = 5 * 60
     
     @Environment(\.scenePhase) private var scenePhase
-    @AppStorage(AppSettings.stockTickerKey) private var stockTicker = AppSettings.defaultStockTicker
-    @AppStorage(AppSettings.hiddenWidgetsKey) private var hiddenWidgetsValue = ""
+    @AppStorage(RowLayout.storageKey) private var layoutValue = ""
     
     @StateObject private var healthService = HealthService()
     @StateObject private var weatherService = OldSkoolWeatherService()
@@ -15,18 +14,18 @@ struct ContentView: View {
     @State private var lastRemoteRefresh: Date?
     @State private var isShowingSettings = false
     
-    private var hiddenWidgets: Set<WidgetKind> { AppSettings.hiddenWidgets(from: hiddenWidgetsValue) }
+    private var layout: RowLayout { RowLayout(storedValue: layoutValue) }
     
     var body: some View {
         VStack(alignment: .leading, spacing: TerminalTheme.lineSpacing) {
-            ForEach(WidgetKind.allCases.filter { !hiddenWidgets.contains($0) }) { kind in
-                row(for: kind)
+            ForEach(layout.rows) { config in
+                row(for: config)
             }
         }
         .padding(.horizontal, 8)
         .frame(maxWidth: .infinity, maxHeight: .infinity)
         .background(TerminalTheme.backgroundColor)
-        // Lets a long press anywhere open Settings, even with every row hidden
+        // Lets a long press anywhere open Settings, even with no rows
         .contentShape(Rectangle())
         .ignoresSafeArea()
         .onLongPressGesture {
@@ -35,11 +34,9 @@ struct ContentView: View {
         .sheet(isPresented: $isShowingSettings) {
             SettingsView()
         }
-        .onChange(of: stockTicker) { ticker in
-            stockService.setSymbol(ticker)
-            if !hiddenWidgets.contains(.stock) {
-                Task { await stockService.fetchPrice() }
-            }
+        // Load data for rows added or changed in Settings
+        .onChange(of: layoutValue) { _ in
+            Task { await refreshAllWidgets() }
         }
         // Restarts on every wake. Keeps running while dimmed with the wrist down
         // (inactive), and is cancelled when the app goes to the background.
@@ -57,8 +54,8 @@ struct ContentView: View {
     }
     
     @ViewBuilder
-    private func row(for kind: WidgetKind) -> some View {
-        switch kind {
+    private func row(for config: RowConfig) -> some View {
+        switch config.kind {
         case .time: TimeWidget()
         case .date: DateWidget()
         case .battery: BatteryWidget()
@@ -66,16 +63,16 @@ struct ContentView: View {
         case .steps: StepsWidget(service: healthService)
         case .heartRate: HeartRateWidget(service: healthService)
         case .activity: ActivityWidget(service: healthService)
-        case .stock: StockWidget(service: stockService)
+        case .stock: StockWidget(service: stockService, ticker: config.ticker ?? "")
         case .system: SystemWidget()
         }
     }
     
     /// Refreshes only the rows that are shown.
     private func refreshAllWidgets() async {
-        let hidden = hiddenWidgets
+        let layout = layout
         
-        if WidgetKind.allCases.contains(where: { $0.usesHealthData && !hidden.contains($0) }) {
+        if layout.rows.contains(where: { $0.kind.usesHealthData }) {
             await healthService.refresh()
         }
         guard !Task.isCancelled else { return }
@@ -83,11 +80,12 @@ struct ContentView: View {
         // Health data is local, but limit network requests across frequent wrist raises.
         // A row that has not loaded yet is always retried.
         let isStale = lastRemoteRefresh.map { Date().timeIntervalSince($0) >= Self.refreshInterval } ?? true
-        if !hidden.contains(.weather), isStale || weatherService.needsData {
+        if layout.contains(.weather), isStale || weatherService.needsData {
             await weatherService.refresh()
         }
-        if !hidden.contains(.stock), isStale || stockService.needsData {
-            await stockService.fetchPrice()
+        let tickers = layout.stockTickers
+        if !tickers.isEmpty, isStale || tickers.contains(where: stockService.needsData) {
+            await stockService.fetchPrices(for: tickers)
         }
         if isStale && !Task.isCancelled {
             lastRemoteRefresh = Date()

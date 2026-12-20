@@ -1,19 +1,13 @@
 import Foundation
 
-/// User settings, stored in UserDefaults through @AppStorage.
+/// Helpers for user settings, which are stored in UserDefaults through @AppStorage.
 enum AppSettings {
-    static let stockTickerKey = "stockTicker"
     static let defaultStockTicker = "AXQ.AX"
     
-    /// Comma-separated raw values of hidden rows
-    static let hiddenWidgetsKey = "hiddenWidgets"
-    
-    static func hiddenWidgets(from storedValue: String) -> Set<WidgetKind> {
-        Set(storedValue.split(separator: ",").compactMap { WidgetKind(rawValue: String($0)) })
-    }
-    
-    static func storedValue(forHidden hidden: Set<WidgetKind>) -> String {
-        WidgetKind.allCases.filter(hidden.contains).map(\.rawValue).joined(separator: ",")
+    /// Settings from before rows were configurable, read once to build the first layout
+    enum Legacy {
+        static let stockTickerKey = "stockTicker"
+        static let hiddenWidgetsKey = "hiddenWidgets"
     }
     
     /// Uppercases a ticker and drops spaces, e.g. " axq.ax " becomes "AXQ.AX".

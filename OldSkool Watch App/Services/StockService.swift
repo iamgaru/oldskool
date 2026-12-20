@@ -1,54 +1,53 @@
 import Foundation
 
-/// Latest price for one ticker from Yahoo Finance.
+/// Latest prices from Yahoo Finance, one per ticker.
 @MainActor
 final class StockService: ObservableObject {
-    @Published private(set) var symbol: String
-    /// Formatted price without currency, or "--" when there is none
-    @Published var price = "--"
-    @Published private(set) var isLoading = false
+    /// Formatted prices without currency, by ticker. Missing means no data yet.
+    @Published var prices: [String: String] = [:]
+    @Published private(set) var loadingTickers: Set<String> = []
     
-    var needsData: Bool { price == "--" }
-    
-    init(symbol: String = UserDefaults.standard.string(forKey: AppSettings.stockTickerKey) ?? AppSettings.defaultStockTicker) {
-        self.symbol = symbol
+    func needsData(_ ticker: String) -> Bool {
+        prices[ticker] == nil
     }
     
-    /// Switches ticker, clearing the old price so it is never shown under the new label.
-    func setSymbol(_ newSymbol: String) {
-        guard newSymbol != symbol else { return }
-        symbol = newSymbol
-        price = "--"
+    /// Fetches all tickers in parallel and forgets prices for tickers no longer shown.
+    func fetchPrices(for tickers: [String]) async {
+        prices = prices.filter { tickers.contains($0.key) }
+        await withTaskGroup(of: Void.self) { group in
+            for ticker in Set(tickers) {
+                group.addTask { await self.fetchPrice(for: ticker) }
+            }
+        }
     }
     
-    func fetchPrice() async {
-        let requested = symbol
-        guard let path = requested.addingPercentEncoding(withAllowedCharacters: .urlPathAllowed),
+    private func fetchPrice(for ticker: String) async {
+        guard let path = ticker.addingPercentEncoding(withAllowedCharacters: .urlPathAllowed),
               let url = URL(string: "https://query1.finance.yahoo.com/v8/finance/chart/\(path)") else {
-            price = "--"
+            prices[ticker] = nil
             return
         }
         
         // Keep showing the last price during a background refresh
-        isLoading = needsData
-        defer { isLoading = false }
+        if needsData(ticker) {
+            loadingTickers.insert(ticker)
+        }
+        defer { loadingTickers.remove(ticker) }
         
         do {
             let (data, _) = try await URLSession.shared.data(from: url)
             let response = try JSONDecoder().decode(StockResponse.self, from: data)
-            // The ticker changed while this request was in flight
-            guard requested == symbol else { return }
             if let value = response.chart.result?.first?.meta?.regularMarketPrice {
-                price = String(format: "%.2f", value)
+                prices[ticker] = String(format: "%.2f", value)
             } else {
-                print("[Stock] No price for \(requested)")
-                price = "--"
+                print("[Stock] No price for \(ticker)")
+                prices[ticker] = nil
             }
         } catch {
-            // Interrupted by the app leaving the foreground, or ticker changed: keep the last price
-            guard !Task.isCancelled, requested == symbol else { return }
-            print("[Stock] Request for \(requested) failed: \(error)")
-            price = "--"
+            // Interrupted by the app leaving the foreground: keep the last price
+            guard !Task.isCancelled else { return }
+            print("[Stock] Request for \(ticker) failed: \(error)")
+            prices[ticker] = nil
         }
     }
 }

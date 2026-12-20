@@ -43,7 +43,8 @@ struct TerminalWidgetRow: View {
             Text(TerminalTheme.promptText)
                 .foregroundColor(TerminalTheme.primaryTextColor)
             
-            Text(label)
+            // Padded so short labels like "AXQ" get the same size as "TIME"
+            Text(label.padding(toLength: 4, withPad: " ", startingAt: 0))
                 .foregroundColor(TerminalTheme.primaryTextColor)
                 .frame(width: 32, alignment: .leading)
             

@@ -3,7 +3,7 @@ import WatchKit
 
 struct BatteryWidget: TerminalWidget {
     let label = "BATT"
-    let title = "🔋"
+    let title = WidgetKind.battery.symbol
     @State private var batteryLevel = "--"
     
     var value: String { batteryLevel }
