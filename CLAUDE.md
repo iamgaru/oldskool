@@ -8,7 +8,7 @@ OldSkool is a modern SwiftUI watchOS app that provides a retro terminal aestheti
 
 ## Technology Stack
 
-- **Platform**: watchOS 11.5+
+- **Platform**: watchOS (deployment target 9.0; developed against watchOS 27 with Xcode 27)
 - **Framework**: SwiftUI (native, no legacy dependencies)
 - **Language**: Swift with async/await
 - **Target Device**: Apple Watch Series 7+ (45mm optimized)
@@ -30,32 +30,29 @@ xcodebuild -project OldSkool.xcodeproj -scheme "OldSkool Watch App" -destination
 
 ### Core Components
 
-- **ContentView**: Main terminal interface with 10 widget slots
-- **TerminalWidget**: Base protocol for all display widgets
-- **DataProviders**: Async data fetching for health, weather, stocks
-- **TimeHidingManager**: Digital Crown integration for time hiding
+- **ContentView**: Main terminal screen. Shows the visible rows, refreshes data on wake and every five minutes, and opens Settings on a long press
+- **TerminalWidget**: Protocol for a row (`label`, `title`, `value`, `isLoading`); `TerminalWidgetRow` renders it
+- **WidgetKind**: The available rows, in display order
+- **AppSettings / SettingsView**: Stock ticker and which rows are shown, stored with `@AppStorage`
+- **Services**: `HealthService`, `OldSkoolWeatherService`, `StockService` (all `@MainActor`)
+- **ExtendedSessionManager**: Mindfulness extended runtime session that keeps the app on screen, dimmed, with the wrist down (up to an hour per session)
 - **TerminalTheme**: Consistent styling (monospace font, green text)
 
-### Widget System
+### Rows
 
-The app displays 10 terminal-style "widgets" in a scrollable interface:
-1. Time display
-2. Date display  
-3. Weather/temperature
-4. Battery level
-5. Activity rings
-6. Step count
-7. Heart rate
-8. Stock price
-9. [Available for new feature]
-10. [Available for new feature]
+Time, date, battery, weather, steps, heart rate, activity (calories/exercise/stand), stock and system. Each row can be hidden in Settings; hidden rows are not refreshed.
 
 ### Data Integration
 
-- **HealthKit**: Activity data, heart rate (async/await)
-- **WeatherKit**: Native weather data (no API keys)
-- **URLSession**: Stock price fetching
+- **HealthKit**: Steps, heart rate and activity for today
+- **WeatherKit**: Current temperature. The App ID needs WeatherKit under both Capabilities and App Services, or requests fail with HTTP 401
+- **URLSession**: Stock price from Yahoo Finance for the configured ticker (default `AXQ.AX`)
 - **WKInterfaceDevice**: Battery and system info
+
+### Data Rules
+
+- Never show made-up values: missing data shows `--`, a failed weather fetch shows `?`
+- Weather and stock are fetched at most once every five minutes; a row that has not loaded retries at most once a minute
 
 ## Design Principles
 
@@ -70,20 +67,19 @@ The app displays 10 terminal-style "widgets" in a scrollable interface:
 ```
 OldSkool/
 ├── OldSkool Watch App/
-│   ├── ContentView.swift          # Main terminal interface
+│   ├── ContentView.swift          # Main terminal screen
 │   ├── Models/
-│   │   ├── TerminalWidget.swift   # Widget protocol
-│   │   └── HealthData.swift       # Health metrics model
+│   │   ├── TerminalWidget.swift   # Row protocol and TerminalWidgetRow
+│   │   ├── WidgetKind.swift       # Available rows
+│   │   └── AppSettings.swift      # Settings keys and helpers
 │   ├── Views/
-│   │   ├── Widgets/               # Individual widget views
-│   │   └── Components/            # Reusable UI components
-│   ├── Services/
-│   │   ├── HealthService.swift    # HealthKit integration
-│   │   ├── WeatherService.swift   # WeatherKit integration
-│   │   └── StockService.swift     # Stock data fetching
+│   │   ├── SettingsView.swift     # Ticker and row visibility
+│   │   └── Widgets/               # One file per row
+│   ├── Services/                  # HealthKit, WeatherKit, stock data
 │   └── Utilities/
 │       ├── TerminalTheme.swift    # Styling constants
-│       └── TimeHidingManager.swift # Digital Crown integration
+│       └── ExtendedSessionManager.swift # Always-on session
+├── OldSkool Watch AppTests/       # Swift Testing unit tests
 └── OldSkool.xcodeproj
 ```
 
