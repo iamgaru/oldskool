@@ -13,6 +13,10 @@ class OldSkoolWeatherService: NSObject, ObservableObject {
     
     private let locationManager = CLLocationManager()
     private var currentLocation: CLLocation?
+    private var lastAttempt: Date?
+    
+    /// Retries for a missing temperature happen on every wake; space them out
+    private static let retryInterval: TimeInterval = 60
     
     override init() {
         super.init()
@@ -20,6 +24,11 @@ class OldSkoolWeatherService: NSObject, ObservableObject {
     }
     
     func requestLocation() async {
+        if needsData, let lastAttempt, Date().timeIntervalSince(lastAttempt) < Self.retryInterval {
+            return
+        }
+        lastAttempt = Date()
+        
         // Keep showing the last temperature during a background refresh
         isLoading = needsData
         
