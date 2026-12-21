@@ -4,35 +4,51 @@ import WidgetKit
 @main
 struct OldSkoolWidgets: WidgetBundle {
     var body: some Widget {
-        RowsWidget<FirstPage>()
-        RowsWidget<SecondPage>()
-        RowsWidget<ThirdPage>()
+        FirstRowsWidget()
+        SecondRowsWidget()
+        ThirdRowsWidget()
         LauncherWidget()
     }
 }
 
 // MARK: - Rows complications
 
-/// Which three rows of the user's layout a complication shows
-protocol RowsPage {
-    static var index: Int { get }
-}
-enum FirstPage: RowsPage { static let index = 0 }
-enum SecondPage: RowsPage { static let index = 1 }
-enum ThirdPage: RowsPage { static let index = 2 }
+// Three plain widget types with fixed names: WidgetKit trapped in
+// configurationDisplayName when one generic type served all three.
 
-/// A rectangular complication showing three rows of the OldSkool layout.
-struct RowsWidget<Page: RowsPage>: Widget {
-    private var first: Int { Page.index * WidgetSnapshot.rowsPerPage + 1 }
-    
+/// Rows 1–3 of the user's layout
+struct FirstRowsWidget: Widget {
     var body: some WidgetConfiguration {
-        StaticConfiguration(kind: "OldSkoolRows\(Page.index + 1)", provider: RowsProvider(page: Page.index)) { entry in
-            RowsView(entry: entry)
-        }
-        .configurationDisplayName("Rows \(first)–\(first + 2)")
-        .description("Rows \(first) to \(first + 2) of your OldSkool layout. Reorder them in the app.")
-        .supportedFamilies([.accessoryRectangular])
+        rowsConfiguration(page: 0)
+            .configurationDisplayName("Rows 1–3")
+            .description("Rows 1 to 3 of your OldSkool layout. Reorder them in the app.")
     }
+}
+
+/// Rows 4–6 of the user's layout
+struct SecondRowsWidget: Widget {
+    var body: some WidgetConfiguration {
+        rowsConfiguration(page: 1)
+            .configurationDisplayName("Rows 4–6")
+            .description("Rows 4 to 6 of your OldSkool layout. Reorder them in the app.")
+    }
+}
+
+/// Rows 7–9 of the user's layout
+struct ThirdRowsWidget: Widget {
+    var body: some WidgetConfiguration {
+        rowsConfiguration(page: 2)
+            .configurationDisplayName("Rows 7–9")
+            .description("Rows 7 to 9 of your OldSkool layout. Reorder them in the app.")
+    }
+}
+
+/// A rectangular complication showing three rows, starting at row `page * 3 + 1`
+private func rowsConfiguration(page: Int) -> some WidgetConfiguration {
+    StaticConfiguration(kind: "OldSkoolRows\(page + 1)", provider: RowsProvider(page: page)) { entry in
+        RowsView(entry: entry)
+    }
+    .supportedFamilies([.accessoryRectangular])
 }
 
 struct RowsEntry: TimelineEntry {
