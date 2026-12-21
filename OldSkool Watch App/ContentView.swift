@@ -37,6 +37,9 @@ struct ContentView: View {
         // Restarts on every wake. Keeps running while dimmed with the wrist down
         // (inactive), and is cancelled when the app goes to the background.
         .task(id: scenePhase) {
+            #if PERSONAL_BUILD
+            BatteryLog.shared.record("scene-\(scenePhase)")
+            #endif
             if scenePhase == .background {
                 model.publishSnapshot()
                 model.scheduleBackgroundRefresh()

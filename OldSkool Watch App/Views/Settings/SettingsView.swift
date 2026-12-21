@@ -103,9 +103,13 @@ private struct KeepAwakeSection: View {
             Toggle("Always on", isOn: $keepAwake)
                 .onChange(of: keepAwake) {
                     if keepAwake {
-                        Task { await session.startIfEnabled() }
+                        Task {
+                            await session.startIfEnabled()
+                            BatteryLog.shared.record("alwaysOnSwitchedOn")
+                        }
                     } else {
                         session.stop()
+                        BatteryLog.shared.record("alwaysOnSwitchedOff")
                     }
                 }
         } footer: {
