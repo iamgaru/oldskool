@@ -134,8 +134,9 @@ struct RowLayoutTests {
         #expect(!layout.isStandard)
     }
 
-    @Test func layoutStopsAtNineRows() {
+    @Test func layoutStopsAtTenRows() {
         var layout = RowLayout.standard()
+        layout.add(.stock, ticker: "ANT")
         #expect(layout.rows.count == RowLayout.maxRows)
         #expect(layout.isFull)
         #expect(layout.addableKinds.isEmpty)

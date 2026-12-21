@@ -2,7 +2,7 @@
 
 A retro terminal for your wrist: an Apple Watch app that shows the time, health, weather and stock prices as green-on-black command-line output.
 
-<img src="oldskool.png" alt="OldSkool on Apple Watch" width="300">
+<img src="oldskool.png" alt="OldSkool on Apple Watch" width="300"> <img src="walkthrough.gif" alt="Opening Settings, moving the heart rate row up and adding a System row" width="240">
 
 ```
 >TIME 🕰️ 4:06pm
@@ -21,8 +21,9 @@ Inspired by [TermiWatch](https://github.com/kuglee/TermiWatch), rebuilt from scr
 ## Features
 
 - **Terminal look**: monospace green labels, yellow values, black background
-- **Your rows, your order**: add, remove and reorder up to 10 rows
+- **Your rows, your order**: add, remove and reorder up to 10 rows, or reset to the defaults
 - **Several stocks**: up to 4 stock rows, each with its own ticker
+- **Complications**: show your rows on the watch face, three per complication
 - **Always on**: stays on screen, dimmed, when you lower your wrist
 - **Live data**: refreshes when you raise your wrist and every five minutes while open
 - **Honest values**: shows `--` when there is no data, never made-up numbers
@@ -55,8 +56,19 @@ Each row appears at most once, except stocks.
 - **Add**: tap **Add row** and choose a type. Types already shown are not offered.
 - **Add a stock**: choose **Stock** and enter a Yahoo Finance ticker, e.g. `AAPL`, or `BHP.AX` for ASX stocks
 - **Change a ticker**: open the stock row and edit its ticker
+- **Reset**: tap **Reset rows** at the bottom to go back to the default rows and order
 
 Changes apply as soon as you close Settings. Removed rows stop fetching data.
+
+### Complications
+
+OldSkool's rows can sit on your watch face. Each rectangular complication shows three rows, in the order set in the app: **Rows 1–3**, **Rows 4–6** and **Rows 7–9**, plus **Row 10** for a tenth row. A round `>_` complication opens the app.
+
+1. Long press the watch face and tap **Edit** (or add a new face, such as **Modular Duo**, which has two large slots).
+2. Swipe to the complications screen, tap a large slot and choose **OldSkool > Rows 1–3**.
+3. Choose a full-colour option for the face, if it has one, to keep the green and yellow.
+
+`TIME` and `DATE` update every minute. Other rows update when OldSkool refreshes, either when you open it or in the background, so they can be up to an hour old.
 
 ### Always on
 
@@ -129,6 +141,16 @@ xcodebuild -project OldSkool.xcodeproj -scheme "OldSkool Watch App" \
   -only-testing:"OldSkool Watch AppTests" test
 ```
 
+### Recording the walkthrough
+
+`walkthrough.gif` is recorded in the simulator with sample data. To record it again after changing the app (needs `brew install ffmpeg`):
+
+```bash
+Tools/record_walkthrough.sh
+```
+
+It runs `WalkthroughUITests`, which launches the app with `--demo` (Debug builds only: sample values, no permission prompts), records the simulator, and writes `walkthrough.gif`.
+
 ### Troubleshooting
 
 | Problem | Fix |
@@ -147,10 +169,13 @@ OldSkool Watch App/
 ├── Models/                    Row protocol, row types, saved layout and its limits
 ├── Views/Settings/            Row list, add row, row editor
 ├── Views/Widgets/             One file per row type
-├── Services/                  HealthKit, WeatherKit, stock prices
-└── Utilities/                 Theme
+└── Services/                  HealthKit, WeatherKit, stock prices, complication data
+OldSkoolWidgets/               Complications (WidgetKit extension)
+Shared/                        Theme and complication data, used by both targets
 OldSkool Watch AppTests/       Unit tests (Swift Testing)
+OldSkool Watch AppUITests/     Walkthrough recording
 Tools/make_app_icon.py         Draws the app icon
+Tools/record_walkthrough.sh    Records walkthrough.gif
 ```
 
 ## Credits

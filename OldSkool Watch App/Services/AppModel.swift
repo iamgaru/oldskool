@@ -38,6 +38,12 @@ final class AppModel {
     
     /// Refreshes only the rows that are shown.
     func refresh() async {
+        #if DEBUG
+        if DemoData.isEnabled {
+            DemoData.apply(to: self)
+            return
+        }
+        #endif
         let layout = layout
         
         if layout.rows.contains(where: { $0.kind.usesHealthData }) {
