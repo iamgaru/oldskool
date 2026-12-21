@@ -12,6 +12,7 @@ enum SettingsRoute: Hashable {
 struct SettingsView: View {
     @AppStorage(RowLayout.storageKey) private var layoutValue = ""
     @State private var path: [SettingsRoute] = []
+    @State private var isConfirmingReset = false
     
     private var layout: RowLayout { RowLayout(storedValue: layoutValue) }
     
@@ -51,11 +52,27 @@ struct SettingsView: View {
                         Text("Remove a row to add another.")
                     }
                 }
+                
+                Section {
+                    Button("Reset rows", role: .destructive) {
+                        isConfirmingReset = true
+                    }
+                    .disabled(layout.isStandard)
+                } footer: {
+                    Text("Back to the default rows and order, with \(AppSettings.defaultStockTicker).")
+                }
                 #if PERSONAL_BUILD
                 KeepAwakeSection()
                 #endif
             }
             .navigationTitle("Rows")
+            .confirmationDialog("Reset rows?", isPresented: $isConfirmingReset) {
+                Button("Reset", role: .destructive) {
+                    layoutValue = RowLayout.standard().storedValue
+                }
+            } message: {
+                Text("Your rows and stocks are replaced with the defaults.")
+            }
             .navigationDestination(for: SettingsRoute.self) { route in
                 switch route {
                 case .editRow(let id):

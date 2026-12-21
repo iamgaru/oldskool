@@ -59,6 +59,11 @@ struct RowLayout: Equatable {
     
     // MARK: Queries
     
+    /// True when the rows match `standard()`, ignoring row IDs
+    var isStandard: Bool {
+        rows.map { [$0.kind.rawValue, $0.ticker ?? ""] } == Self.standard().rows.map { [$0.kind.rawValue, $0.ticker ?? ""] }
+    }
+    
     var isFull: Bool { rows.count >= Self.maxRows }
     
     var stockTickers: [String] {

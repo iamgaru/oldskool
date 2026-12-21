@@ -127,6 +127,13 @@ struct RowLayoutTests {
         #expect(layout.stockTickers.count == RowLayout.maxStocks)
     }
 
+    @Test func standardLayoutIgnoresRowIDs() {
+        #expect(RowLayout.standard().isStandard)
+        var layout = RowLayout.standard()
+        layout.move(fromOffsets: IndexSet(integer: 0), toOffset: 2)
+        #expect(!layout.isStandard)
+    }
+
     @Test func layoutStopsAtNineRows() {
         var layout = RowLayout.standard()
         #expect(layout.rows.count == RowLayout.maxRows)
