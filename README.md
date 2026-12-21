@@ -21,7 +21,7 @@ Inspired by [TermiWatch](https://github.com/kuglee/TermiWatch), rebuilt from scr
 ## Features
 
 - **Terminal look**: monospace green labels, yellow values, black background
-- **Your rows, your order**: add, remove and reorder up to 9 rows, or reset to the defaults
+- **Your rows, your order**: add, remove and reorder up to 10 rows, or reset to the defaults
 - **Several stocks**: up to 4 stock rows, each with its own ticker
 - **Complications**: show your rows on the watch face, three per complication
 - **Always on**: stays on screen, dimmed, when you lower your wrist
@@ -62,7 +62,7 @@ Changes apply as soon as you close Settings. Removed rows stop fetching data.
 
 ### Complications
 
-OldSkool's rows can sit on your watch face. Each rectangular complication shows three rows: **Rows 1–3**, **Rows 4–6** and **Rows 7–9**, in the order set in the app, which is why a layout holds at most 9 rows. A round `>_` complication opens the app.
+OldSkool's rows can sit on your watch face. Each rectangular complication shows three rows, in the order set in the app: **Rows 1–3**, **Rows 4–6** and **Rows 7–9**, plus **Row 10** for a tenth row. A round `>_` complication opens the app.
 
 1. Long press the watch face and tap **Edit** (or add a new face, such as **Modular Duo**, which has two large slots).
 2. Swipe to the complications screen, tap a large slot and choose **OldSkool > Rows 1–3**.

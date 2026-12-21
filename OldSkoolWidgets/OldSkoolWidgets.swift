@@ -7,6 +7,7 @@ struct OldSkoolWidgets: WidgetBundle {
         FirstRowsWidget()
         SecondRowsWidget()
         ThirdRowsWidget()
+        FourthRowsWidget()
         LauncherWidget()
     }
 }
@@ -40,6 +41,15 @@ struct ThirdRowsWidget: Widget {
         rowsConfiguration(page: 2)
             .configurationDisplayName("Rows 7–9")
             .description("Rows 7 to 9 of your OldSkool layout. Reorder them in the app.")
+    }
+}
+
+/// Row 10, the last row a layout can have
+struct FourthRowsWidget: Widget {
+    var body: some WidgetConfiguration {
+        rowsConfiguration(page: 3)
+            .configurationDisplayName("Row 10")
+            .description("Row 10 of your OldSkool layout. Reorder rows in the app.")
     }
 }
 

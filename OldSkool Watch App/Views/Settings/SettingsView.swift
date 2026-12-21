@@ -34,12 +34,7 @@ struct SettingsView: View {
                 } header: {
                     Text("Rows")
                 } footer: {
-                    if layout.rows.count > RowLayout.maxRows {
-                        // Layouts saved before the 9-row limit can have more
-                        Text("\(layout.rows.count) rows. Complications show the first \(RowLayout.maxRows): remove \(layout.rows.count - RowLayout.maxRows) to include them all.")
-                    } else {
-                        Text("\(layout.rows.count) of \(RowLayout.maxRows). Hold and drag to reorder, swipe to remove.")
-                    }
+                    Text("\(layout.rows.count) of \(RowLayout.maxRows). Hold and drag to reorder, swipe to remove.")
                 }
                 
                 Section {
