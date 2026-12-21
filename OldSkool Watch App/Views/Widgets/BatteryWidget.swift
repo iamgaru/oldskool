@@ -2,54 +2,37 @@ import SwiftUI
 import WatchKit
 
 struct BatteryWidget: TerminalWidget {
-    let id = "battery"
     let label = "BATT"
-    let title = "🔋"
-    @State private var batteryLevel = ""
-    @State var isLoading = false
+    let title = WidgetKind.battery.symbol
+    @State private var batteryLevel = "--"
     
     var value: String { batteryLevel }
     
     var body: some View {
         TerminalWidgetRow(widget: self)
-            .onAppear {
-                updateBatteryLevel()
-            }
-            .onReceive(Timer.publish(every: 30.0, on: .main, in: .common).autoconnect()) { _ in
+            .onAppear(perform: updateBatteryLevel)
+            .onReceive(Timer.publish(every: 30, on: .main, in: .common).autoconnect()) { _ in
                 updateBatteryLevel()
             }
     }
     
     private func updateBatteryLevel() {
+        batteryLevel = Self.currentLevel()
+    }
+    
+    /// e.g. "60%", "85% (charging)", or "--" when unknown
+    static func currentLevel() -> String {
         let device = WKInterfaceDevice.current()
         device.isBatteryMonitoringEnabled = true
         
-        let batteryValue = device.batteryLevel
-        guard batteryValue >= 0 else {
-            batteryLevel = "--"
-            return
-        }
-        let level = Int((batteryValue * 100).rounded())
-        let state = device.batteryState
+        guard device.batteryLevel >= 0 else { return "--" }
+        let level = Int((device.batteryLevel * 100).rounded())
         
-        var stateString = ""
-        switch state {
-        case .charging:
-            stateString = " (charging)"
-        case .full:
-            stateString = " (full)"
-        case .unplugged:
-            stateString = ""
-        case .unknown:
-            stateString = " (?)"
-        @unknown default:
-            stateString = ""
+        switch device.batteryState {
+        case .charging: return "\(level)% (charging)"
+        case .full: return "\(level)% (full)"
+        case .unknown: return "\(level)% (?)"
+        default: return "\(level)%"
         }
-        
-        batteryLevel = "\(level)%\(stateString)"
-    }
-    
-    func refresh() async {
-        updateBatteryLevel()
     }
 }

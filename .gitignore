@@ -1,8 +1,8 @@
 # Xcode
 DerivedData/
 build/
-*.xcodeproj/xcuserdata/
-*.xcworkspace/xcuserdata/
+# Per-user Xcode state, at any depth
+xcuserdata/
 
 # Swift Package Manager
 .swiftpm/

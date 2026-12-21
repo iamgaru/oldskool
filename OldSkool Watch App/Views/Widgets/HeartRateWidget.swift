@@ -1,24 +1,9 @@
 import SwiftUI
 
 struct HeartRateWidget: TerminalWidget {
-    let id = "heartrate"
     let label = "BEAT"
-    let title = "❤️"
+    let title = WidgetKind.heartRate.symbol
     @ObservedObject var service: HealthService
-    @State var isLoading = false
     
-    var value: String { 
-        if isLoading { return "..." }
-        return service.heartRate.map { "\($0)bpm" } ?? "--"
-    }
-    
-    var body: some View {
-        TerminalWidgetRow(widget: self)
-    }
-    
-    func refresh() async {
-        isLoading = true
-        await service.fetchAllData()
-        isLoading = false
-    }
+    var value: String { service.heartRate.map { "\($0)bpm" } ?? "--" }
 }

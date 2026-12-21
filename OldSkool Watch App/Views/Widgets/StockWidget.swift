@@ -1,25 +1,11 @@
 import SwiftUI
 
 struct StockWidget: TerminalWidget {
-    let id = "stock"
-    let label = "AXQ "
-    let title = "📈"
+    let title = WidgetKind.stock.symbol
     @ObservedObject var service: StockService
+    let ticker: String
     
-    var value: String { 
-        if service.isLoading {
-            return "..."
-        }
-        return service.stockPrice == "--" ? "--" : "$\(service.stockPrice)"
-    }
-    
-    var isLoading: Bool { service.isLoading }
-    
-    var body: some View {
-        TerminalWidgetRow(widget: self)
-    }
-    
-    func refresh() async {
-        await service.fetchStockPrice()
-    }
+    var label: String { AppSettings.stockLabel(for: ticker) }
+    var value: String { service.prices[ticker].map { "$\($0)" } ?? "--" }
+    var isLoading: Bool { service.loadingTickers.contains(ticker) }
 }

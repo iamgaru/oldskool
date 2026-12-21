@@ -1,38 +1,20 @@
 import SwiftUI
 
 struct DateWidget: TerminalWidget {
-    let id = "date"
     let label = "DATE"
-    let title = "📅"
-    @State private var currentDate = ""
-    @State var isLoading = false
+    let title = WidgetKind.date.symbol
     
-    var value: String { 
-        if currentDate.isEmpty {
-            let formatter = DateFormatter()
-            formatter.dateFormat = "MMM dd"
-            return formatter.string(from: Date())
-        }
-        return currentDate 
-    }
-    
-    var body: some View {
-        TerminalWidgetRow(widget: self)
-            .onAppear {
-                updateDate()
-            }
-            .onReceive(Timer.publish(every: 60.0, on: .main, in: .common).autoconnect()) { _ in
-                updateDate()
-            }
-    }
-    
-    private func updateDate() {
+    private static let formatter: DateFormatter = {
         let formatter = DateFormatter()
         formatter.dateFormat = "MMM dd"
-        currentDate = formatter.string(from: Date())
-    }
+        return formatter
+    }()
     
-    func refresh() async {
-        updateDate()
+    var value: String { Self.formatter.string(from: Date()) }
+    
+    var body: some View {
+        TimelineView(.everyMinute) { context in
+            TerminalWidgetRow(label: label, title: title, value: Self.formatter.string(from: context.date))
+        }
     }
 }

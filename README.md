@@ -1,41 +1,8 @@
 # OldSkool
 
-A modern SwiftUI Apple Watch app that brings retro terminal vibes to your wrist.
+A retro terminal for your wrist: an Apple Watch app that shows the time, health, weather and stock prices as green-on-black command-line output.
 
-<img src="oldskool.png" alt="OldSkool Screenshot" width="300">
-
-## Overview
-
-OldSkool displays system information, health metrics, weather, and more in a classic command-line interface style. Inspired by [TermiWatch](https://github.com/kuglee/TermiWatch), this app is built from the ground up using modern SwiftUI and native watchOS APIs.
-
-## Features
-
-- **Terminal Aesthetic**: Monospace fonts, green text on black background, hidden status bar for full immersion
-- **9 Data Widgets**: Time, date, battery, weather, steps, heart rate, activity rings, stock prices, and system info
-- **Modern Format**: Clean ">LABEL SYMBOL VALUE" display with 4-letter labels and Unicode symbols
-- **Australian Stocks**: AXQ.AX tracking (customizable)
-- **Smart Fallbacks**: Shows "--" for unavailable data instead of errors
-- **Always On**: Stays on screen, dimmed, when you lower your wrist (up to an hour at a time)
-- **Auto Refresh**: Updates when you raise your wrist and every five minutes while open
-- **Modern APIs**: Built with SwiftUI, async/await, HealthKit, WeatherKit
-- **No Dependencies**: 100% native Swift implementation
-- **Series 7+ Optimized**: Takes advantage of larger screen real estate
-
-## Requirements
-
-- watchOS 11.5+
-- Apple Watch Series 7 or later (optimized for 45mm)
-- Xcode 15.0+
-
-## Installation
-
-1. Clone this repository
-2. Open `OldSkool.xcodeproj` in Xcode
-3. Build and run on your Apple Watch
-
-## Widgets
-
-The app displays information in a clean terminal-style format:
+<img src="oldskool.png" alt="OldSkool on Apple Watch" width="300">
 
 ```
 >TIME 🕰️ 4:06pm
@@ -49,34 +16,146 @@ The app displays information in a clean terminal-style format:
 >SYS  💻 wOS27.2.1
 ```
 
-`ACTV` shows active calories / exercise minutes / stand hours.
+Inspired by [TermiWatch](https://github.com/kuglee/TermiWatch), rebuilt from scratch in SwiftUI with no third-party dependencies.
 
-## Permissions
+## Features
 
-The app requests access to:
-- **HealthKit**: For activity rings, step count, and heart rate data
-- **Location**: For weather information via WeatherKit
+- **Terminal look**: monospace green labels, yellow values, black background
+- **Your rows, your order**: add, remove and reorder up to 10 rows
+- **Several stocks**: up to 4 stock rows, each with its own ticker
+- **Always on**: stays on screen, dimmed, when you lower your wrist
+- **Live data**: refreshes when you raise your wrist and every five minutes while open
+- **Honest values**: shows `--` when there is no data, never made-up numbers
+- **Standalone**: a watch-only app; it does not need an iPhone app
 
-WeatherKit must be enabled for the App ID under both **Capabilities** and **App Services** in Certificates, Identifiers & Profiles, or the temperature shows `?`.
+## Rows
 
-## Development
+| Row | Shows | Source |
+|-----|-------|--------|
+| `TIME` | Current time | Watch clock |
+| `DATE` | Today's date | Watch clock |
+| `BATT` | Battery level and charging state | Watch |
+| `TEMP` | Current temperature | WeatherKit, using the watch's location |
+| `STEP` | Steps today | HealthKit |
+| `BEAT` | Latest heart rate | HealthKit |
+| `ACTV` | Active calories / exercise minutes / stand hours today | HealthKit |
+| Ticker, e.g. `AXQ` | Latest price | Yahoo Finance |
+| `SYS` | watchOS version | Watch |
 
-Built with modern Swift patterns:
-- SwiftUI for all user interfaces
-- async/await for data fetching
-- @StateObject and @ObservedObject for state management
-- Native Apple frameworks (no third-party dependencies)
+Each row appears at most once, except stocks.
 
-## Architecture
+## Using OldSkool
 
-- **Protocol-based widgets**: Each data source implements `TerminalWidget`
-- **Service layer**: Separate services for HealthKit, WeatherKit, and stock data
-- **Consistent theming**: Centralized styling in `TerminalTheme`
-- **Async data loading**: All data fetching uses modern async/await patterns
+### Configure rows
+
+**Long press anywhere** on the main screen to open Settings.
+
+- **Reorder**: hold a row and drag it, or open the row and tap **Move up** or **Move down**
+- **Remove**: swipe a row to the left, or open it and tap **Remove**
+- **Add**: tap **Add row** and choose a type. Types already shown are not offered.
+- **Add a stock**: choose **Stock** and enter a Yahoo Finance ticker, e.g. `AAPL`, or `BHP.AX` for ASX stocks
+- **Change a ticker**: open the stock row and edit its ticker
+
+Changes apply as soon as you close Settings. Removed rows stop fetching data.
+
+### Always on
+
+With OldSkool open, lowering your wrist dims the screen and keeps the rows visible. By default watchOS returns to the watch face after 2 minutes. To keep OldSkool up for longer:
+
+1. On your iPhone, open the **Watch** app.
+2. Go to **General > Return to Clock** (on some versions, **Clock > Return to Clock**).
+3. Tap **OldSkool** and choose **After 1 hour**.
+
+An hour is the longest watchOS allows. **Personal builds** (the Debug configuration, which is what Xcode's Run uses) also have an **Always on** switch in Settings. It keeps OldSkool on screen indefinitely by running a workout session: no workouts are saved, but the heart-rate sensor stays on, so it uses noticeably more battery. The first time, allow **Workouts** when Health asks. Release and App Store builds leave the switch out, because App Review rejects workout sessions in apps that are not for workouts.
+
+### Permissions
+
+On first launch OldSkool asks for:
+
+- **Health**: steps, heart rate and activity. Without it, those rows show `--`.
+- **Location**: for the local temperature. Without it, `TEMP` shows `?`.
+
+You can change these later in the Watch's **Settings > Privacy & Security**.
+
+### Without your iPhone
+
+OldSkool runs entirely on the watch. Health data, battery and location come from the watch itself. Weather and stock prices need an internet connection: through your iPhone when it is nearby, or the watch's own Wi-Fi or cellular when it is not. Offline, those rows keep their last values.
+
+## Building from source
+
+### Requirements
+
+- An Apple Developer account (needed for HealthKit and WeatherKit)
+- Xcode 27 or later. Xcode can only install on a watch running a watchOS version it supports, so update Xcode when your watch updates.
+- An Apple Watch paired with an iPhone, or the watchOS simulator
+
+The deployment target is watchOS 9. It has been tested on watchOS 27.2 on an Apple Watch Series 11.
+
+### 1. Set up signing
+
+1. Open `OldSkool.xcodeproj`.
+2. Select the **OldSkool Watch App** target, then **Signing & Capabilities**, and choose your team. Change the bundle identifier from `io.gamu.OldSkool.watchkitapp` to one of your own if needed.
+3. In [Certificates, Identifiers & Profiles](https://developer.apple.com/account/resources/identifiers), open the app's identifier and enable **WeatherKit** on **both** the **Capabilities** and **App Services** tabs. Without App Services, Apple rejects weather requests and `TEMP` shows `?`. It can take up to 30 minutes to take effect.
+
+### 2. Run in the simulator
+
+Select the **OldSkool Watch App** scheme and an Apple Watch simulator, then **Product > Run**. Weather needs WeatherKit set up as above, and the simulator has no real health data, so those rows show `--`.
+
+### 3. Run on your watch
+
+1. Connect the paired iPhone to your Mac and unlock it.
+2. On the watch, turn on **Settings > Privacy & Security > Developer Mode**. The watch restarts; confirm when asked.
+3. In Xcode, open **Window > Devices and Simulators** and wait for the watch to finish preparing.
+4. Choose your watch as the run destination and click **Run**. Keep the watch unlocked and on its charger; installs over Wi-Fi can take a few tries.
+
+From the command line:
+
+```bash
+# Build and install (replace <watch-udid> with the ID from `xcrun devicectl list devices`)
+xcodebuild -project OldSkool.xcodeproj -scheme "OldSkool Watch App" \
+  -destination "id=<watch-udid>" -derivedDataPath build -allowProvisioningUpdates build
+xcrun devicectl device install app --device <watch-udid> "build/Build/Products/Debug-watchos/OldSkool Watch App.app"
+xcrun devicectl device process launch --device <watch-udid> io.gamu.OldSkool.watchkitapp
+
+# Take a screenshot of the watch
+xcrun devicectl device capture screenshot --device <watch-udid> --destination watch.png
+```
+
+### Tests
+
+```bash
+xcodebuild -project OldSkool.xcodeproj -scheme "OldSkool Watch App" \
+  -destination "platform=watchOS Simulator,name=Apple Watch Series 11 (46mm)" \
+  -only-testing:"OldSkool Watch AppTests" test
+```
+
+### Troubleshooting
+
+| Problem | Fix |
+|---------|-----|
+| `TEMP` shows `?` | Enable WeatherKit under **App Services** as well as **Capabilities** (see step 1), or allow location access |
+| "Could not support development" when installing | Your watchOS is newer than Xcode supports. Update Xcode. |
+| "The operation failed because Developer Mode is disabled" | Turn on Developer Mode on the watch (step 3.2) |
+| "Device was not, or could not be, unlocked" | Unlock the watch and try again |
+| "This provisioning profile cannot be installed on this device" | Build with the watch as the destination so Xcode registers it, or use `-allowProvisioningUpdates` |
+
+## Project structure
+
+```
+OldSkool Watch App/
+├── ContentView.swift          Main terminal screen, refresh schedule
+├── Models/                    Row protocol, row types, saved layout and its limits
+├── Views/Settings/            Row list, add row, row editor
+├── Views/Widgets/             One file per row type
+├── Services/                  HealthKit, WeatherKit, stock prices
+└── Utilities/                 Theme
+OldSkool Watch AppTests/       Unit tests (Swift Testing)
+Tools/make_app_icon.py         Draws the app icon
+```
 
 ## Credits
 
-Inspired by [TermiWatch](https://github.com/kuglee/TermiWatch) by kuglee. OldSkool is a modern rewrite built with current SwiftUI and watchOS APIs.
+Inspired by [TermiWatch](https://github.com/kuglee/TermiWatch) by kuglee. Stock prices come from Yahoo Finance and weather from Apple Weather.
 
 ## License
 
