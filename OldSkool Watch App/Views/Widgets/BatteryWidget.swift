@@ -22,6 +22,9 @@ struct BatteryWidget: TerminalWidget {
     
     /// e.g. "60%", "85% (charging)", or "--" when unknown
     static func currentLevel() -> String {
+        #if DEBUG
+        if DemoData.isEnabled { return DemoData.battery }
+        #endif
         let device = WKInterfaceDevice.current()
         device.isBatteryMonitoringEnabled = true
         
