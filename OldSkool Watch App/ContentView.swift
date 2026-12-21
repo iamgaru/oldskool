@@ -42,6 +42,11 @@ struct ContentView: View {
                 model.scheduleBackgroundRefresh()
                 return
             }
+            #if PERSONAL_BUILD
+            if scenePhase == .active {
+                await KeepAwakeSession.shared.startIfEnabled()
+            }
+            #endif
             while !Task.isCancelled {
                 await model.refresh()
                 try? await Task.sleep(nanoseconds: UInt64(Self.refreshInterval * 1_000_000_000))

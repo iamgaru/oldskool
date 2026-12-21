@@ -35,7 +35,7 @@ xcodebuild -project OldSkool.xcodeproj -scheme "OldSkool Watch App" -destination
 - **WidgetKind**: The available rows, in display order
 - **AppSettings / SettingsView**: Stock ticker and which rows are shown, stored with `@AppStorage`
 - **Services**: `HealthService`, `OldSkoolWeatherService`, `StockService` (all `@MainActor`)
-- **Always on**: no extended runtime session (App Review allows those only for their intended use). Rows dim with `isLuminanceReduced`; users set Return to Clock to 1 hour for OldSkool
+- **Always on**: no extended runtime session (App Review allows those only for their intended use). Rows dim with `isLuminanceReduced`; users set Return to Clock to 1 hour for OldSkool. Debug builds define `PERSONAL_BUILD` and use `Info-Personal.plist`, which adds an Always on switch (`KeepAwakeSession`, a workout session with no builder). Keep all of it behind `#if PERSONAL_BUILD` so Release builds never include it
 - **TerminalTheme**: Consistent styling (monospace font, green text)
 
 ### Rows

@@ -66,6 +66,8 @@ With OldSkool open, lowering your wrist dims the screen and keeps the rows visib
 2. Go to **General > Return to Clock** (on some versions, **Clock > Return to Clock**).
 3. Tap **OldSkool** and choose **After 1 hour**.
 
+An hour is the longest watchOS allows. **Personal builds** (the Debug configuration, which is what Xcode's Run uses) also have an **Always on** switch in Settings. It keeps OldSkool on screen indefinitely by running a workout session: no workouts are saved, but the heart-rate sensor stays on, so it uses noticeably more battery. The first time, allow **Workouts** when Health asks. Release and App Store builds leave the switch out, because App Review rejects workout sessions in apps that are not for workouts.
+
 ### Permissions
 
 On first launch OldSkool asks for:

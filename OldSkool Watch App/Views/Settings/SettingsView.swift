@@ -51,6 +51,9 @@ struct SettingsView: View {
                         Text("Remove a row to add another.")
                     }
                 }
+                #if PERSONAL_BUILD
+                KeepAwakeSection()
+                #endif
             }
             .navigationTitle("Rows")
             .navigationDestination(for: SettingsRoute.self) { route in
@@ -88,3 +91,30 @@ struct RowSummary: View {
         }
     }
 }
+
+#if PERSONAL_BUILD
+/// Personal builds only: the switch for `KeepAwakeSession`.
+private struct KeepAwakeSection: View {
+    @AppStorage(KeepAwakeSession.storageKey) private var keepAwake = false
+    @ObservedObject private var session = KeepAwakeSession.shared
+
+    var body: some View {
+        Section {
+            Toggle("Always on", isOn: $keepAwake)
+                .onChange(of: keepAwake) {
+                    if keepAwake {
+                        Task { await session.startIfEnabled() }
+                    } else {
+                        session.stop()
+                    }
+                }
+        } footer: {
+            if let problem = session.problem, keepAwake, !session.isRunning {
+                Text(problem)
+            } else {
+                Text("Keeps OldSkool on screen using a workout session. Uses more battery. Personal builds only.")
+            }
+        }
+    }
+}
+#endif
