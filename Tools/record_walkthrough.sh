@@ -23,9 +23,9 @@ sleep 1
 kill -INT $RECORDER
 wait $RECORDER || true
 
-# Drop the launch: start one second before the first frame showing the rows
+# Drop the launch: start where the first dark launch screen ends
 START=$(ffmpeg -i "$WORK/raw.mp4" -vf "blackdetect=d=0.5:pix_th=0.05" -an -f null - 2>&1 \
-  | grep -oE 'black_end:[0-9.]+' | tail -1 | cut -d: -f2)
+  | grep -oE 'black_end:[0-9.]+' | head -1 | cut -d: -f2)
 START=${START:-0}
 
 # End three seconds after the last screen change, ignoring the test closing the app
@@ -36,6 +36,6 @@ END=$(( ${LAST:-$DURATION} + 3 ))
 
 # Played 1.6x faster so the whole tour takes about half a minute
 ffmpeg -v error -y -ss "$START" -to "$END" -i "$WORK/raw.mp4" \
-  -vf "setpts=PTS/1.6,fps=15,scale=240:-1:flags=lanczos,split[a][b];[a]palettegen=max_colors=64[p];[b][p]paletteuse=dither=none" \
+  -vf "setpts=PTS/1.6,fps=15,scale=260:-1:flags=lanczos,split[a][b];[a]palettegen=max_colors=64[p];[b][p]paletteuse=dither=none" \
   walkthrough.gif
 echo "walkthrough.gif: $(du -h walkthrough.gif | cut -f1), raw video in $WORK/raw.mp4"
