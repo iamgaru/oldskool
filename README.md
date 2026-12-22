@@ -2,7 +2,11 @@
 
 A retro terminal for your wrist: an Apple Watch app that shows the time, health, weather and stock prices as green-on-black command-line output.
 
-<img src="oldskool.png" alt="OldSkool on Apple Watch" width="300"> <img src="walkthrough.gif" alt="Opening Settings, moving the heart rate row up and adding a System row" width="240">
+<p>
+  <img src="oldskool.png" alt="OldSkool on Apple Watch" width="260">
+  &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;
+  <img src="walkthrough.gif" alt="Opening Settings, moving the heart rate row up and adding a System row" width="260">
+</p>
 
 ```
 >TIME 🕰️ 4:06pm
