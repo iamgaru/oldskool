@@ -36,6 +36,6 @@ END=$(( ${LAST:-$DURATION} + 3 ))
 
 # Played 1.6x faster so the whole tour takes about half a minute
 ffmpeg -v error -y -ss "$START" -to "$END" -i "$WORK/raw.mp4" \
-  -vf "setpts=PTS/1.6,fps=15,scale=240:-1:flags=lanczos,split[a][b];[a]palettegen=max_colors=64[p];[b][p]paletteuse=dither=none" \
+  -vf "setpts=PTS/1.6,fps=15,scale=260:-1:flags=lanczos,split[a][b];[a]palettegen=max_colors=64[p];[b][p]paletteuse=dither=none" \
   walkthrough.gif
 echo "walkthrough.gif: $(du -h walkthrough.gif | cut -f1), raw video in $WORK/raw.mp4"
