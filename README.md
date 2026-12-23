@@ -2,6 +2,10 @@
 
 A retro terminal for your wrist: an Apple Watch app that shows the time, health, weather and stock prices as green-on-black command-line output.
 
+OldSkool turns your watch into a terminal. Each line is a prompt, a short label and a value, like `>STEP 👣 7377`, in a monospaced font on a black screen. Choose which lines appear and in what order, from the time and date to battery, temperature, steps, heart rate, activity rings, stock prices and the watchOS version. Put them on your watch face as complications too.
+
+**It runs entirely on the watch.** There is no iPhone companion app to install, and nothing to set up on the phone. Install OldSkool on the watch, set it up there, and it keeps working when your iPhone is out of range: health data, battery and location come from the watch itself, and weather and stock prices load over the watch's own Wi-Fi or cellular connection.
+
 <p>
   <img src="oldskool.png" alt="OldSkool on Apple Watch" width="260">
   &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;
@@ -31,7 +35,7 @@ Inspired by [TermiWatch](https://github.com/kuglee/TermiWatch), rebuilt from scr
 - **Always on**: stays on screen, dimmed, when you lower your wrist
 - **Live data**: refreshes when you raise your wrist and every five minutes while open
 - **Honest values**: shows `--` when there is no data, never made-up numbers
-- **Standalone**: a watch-only app; it does not need an iPhone app
+- **Standalone**: a watch-only app with no iPhone companion app; it keeps working away from your phone
 
 ## Rows
 
