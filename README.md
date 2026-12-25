@@ -95,7 +95,7 @@ On first launch OldSkool asks for:
 - **Health**: steps, heart rate and activity. Without it, those rows show `--`.
 - **Location**: for the local temperature. Without it, `TEMP` shows `?`.
 
-You can change these later in the Watch's **Settings > Privacy & Security**.
+You can change these later in the Watch's **Settings > Privacy & Security**. Health data never leaves the watch; see the [privacy policy](PRIVACY.md).
 
 ### Without your iPhone
 
@@ -188,7 +188,9 @@ Tools/record_walkthrough.sh    Records walkthrough.gif
 
 ## Credits
 
-Inspired by [TermiWatch](https://github.com/kuglee/TermiWatch) by kuglee. Stock prices come from Yahoo Finance and weather from Apple Weather.
+Inspired by [TermiWatch](https://github.com/kuglee/TermiWatch) by kuglee. Stock prices come from Yahoo Finance and weather from Apple Weather; both are credited in Settings > Data.
+
+Releasing on the App Store: see [docs/APP_STORE.md](docs/APP_STORE.md).
 
 ## License
 
