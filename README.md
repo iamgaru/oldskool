@@ -159,6 +159,8 @@ Tools/record_walkthrough.sh
 
 It runs `WalkthroughUITests`, which launches the app with `--demo` (Debug builds only: sample values, no permission prompts), records the simulator, and writes `walkthrough.gif`.
 
+The App Store screenshots in `screenshots/` are taken the same way with `Tools/take_screenshots.sh` (`ScreenshotUITests`, 46mm simulator, without the Always on switch).
+
 ### Troubleshooting
 
 | Problem | Fix |
@@ -181,9 +183,10 @@ OldSkool Watch App/
 OldSkoolWidgets/               Complications (WidgetKit extension)
 Shared/                        Theme and complication data, used by both targets
 OldSkool Watch AppTests/       Unit tests (Swift Testing)
-OldSkool Watch AppUITests/     Walkthrough recording
+OldSkool Watch AppUITests/     Walkthrough recording, App Store screenshots
 Tools/make_app_icon.py         Draws the app icon
 Tools/record_walkthrough.sh    Records walkthrough.gif
+Tools/take_screenshots.sh      Takes the App Store screenshots
 ```
 
 ## Credits

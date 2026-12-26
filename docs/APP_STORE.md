@@ -17,8 +17,8 @@ Done in the code:
 
 Still to do:
 
-1. Test build 1 through TestFlight (internal testing group)
-2. Fill in the listing below and take screenshots
+1. Test build 1 through TestFlight (internal testing group): done, except complications
+2. Fill in the listing below and upload the screenshots (see [Submitting, step by step](#submitting-step-by-step))
 3. Raise the build number (`CURRENT_PROJECT_VERSION`) for each new upload: archive in Xcode (**Product > Archive** with the **OldSkool Watch App** scheme), then **Distribute App > App Store Connect**
 4. Submit for review
 
@@ -87,17 +87,39 @@ OldSkool is a watch-only app with no iPhone app.
 
 ## Screenshots
 
-At least one Apple Watch size is required; App Store Connect uses it for the others. Take 3 to 5 from the 46mm Series 11 simulator (416 × 496) or the watch itself:
+Ready in [screenshots/](../screenshots), 416 × 496 (Apple Watch Series 11, 46mm), taken with sample data and no Always on switch:
 
-1. Main screen with all rows
-2. Settings row list
-3. Add row
-4. A watch face with OldSkool complications
+1. `1-main.png`: main screen with all 10 rows
+2. `2-rows.png`: Settings row list
+3. `3-stock.png`: editing a stock row
+4. `4-data.png`: Apple Weather and Yahoo Finance credits
+5. `5-add-row.png`: adding a row
+
+Upload them under **Apple Watch** in the version page; one size is enough, App Store Connect scales it for the others. To take them again:
 
 ```bash
-xcrun simctl io booted screenshot main.png
-xcrun devicectl device capture screenshot --device <watch-udid> --destination main.png
+Tools/take_screenshots.sh
 ```
+
+A watch face with OldSkool complications would make a good sixth; take it on the watch (press the side button and Digital Crown together, then find it in the iPhone Photos app).
+
+## Submitting, step by step
+
+In App Store Connect, **Apps > OldSkool Terminal**:
+
+1. **Distribution > iOS App 1.0** (the version page)
+   - Apple Watch screenshots: the five above
+   - Promotional text, description, keywords, support URL: from the listing above
+   - Build: **1.0 (1)**
+   - Copyright: `2026 <your name>`
+   - App Review Information: your name, phone and email (only Apple sees these); no sign-in required; notes from above
+   - Version release: automatic or manual, your choice
+2. **App Information** (sidebar): name, subtitle, categories, **Content Rights** (the app shows third-party data, weather and stock prices; answer that you have the rights to use it), **Age Rating** (answer None/No throughout, giving 4+)
+3. **App Privacy** (sidebar): privacy policy URL, then **Get Started > No, we do not collect data from this app**, then **Publish**
+4. **Pricing and Availability** (sidebar): Free; all countries or your choice
+5. Back on the version page: **Add for Review**, then **Submit for Review**
+
+The privacy policy URL points at `master`, so merge the App Store pull request before submitting or the link is broken.
 
 ## Risks
 
