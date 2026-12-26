@@ -20,10 +20,16 @@ enum DemoData {
         model.stocks.prices = ["AXQ.AX": "2.42", "ANT": "155.07", "SPCX": "154.00", "BHP.AX": "41.30"]
     }
 
-    /// Starts each recording from the same 8 rows, leaving room to add one
+    /// With `--demo-full`, all 10 rows, for the App Store screenshots
+    static let isFull = ProcessInfo.processInfo.arguments.contains("--demo-full")
+
+    /// Starts each recording from the same 8 rows, leaving room to add one,
+    /// or from 10 rows with `--demo-full`
     static func resetLayout() {
         var layout = RowLayout(rows: [])
-        for kind: WidgetKind in [.time, .date, .battery, .weather, .steps, .heartRate] {
+        var kinds: [WidgetKind] = [.time, .date, .battery, .weather, .steps, .heartRate]
+        if isFull { kinds += [.activity, .system] }
+        for kind in kinds {
             layout.add(kind)
         }
         layout.add(.stock, ticker: "AXQ.AX")

@@ -59,6 +59,8 @@ struct SettingsView: View {
                 #if PERSONAL_BUILD
                 KeepAwakeSection()
                 #endif
+                
+                DataSourcesSection()
             }
             .navigationTitle("Rows")
             .confirmationDialog("Reset rows?", isPresented: $isConfirmingReset) {

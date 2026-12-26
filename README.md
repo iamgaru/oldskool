@@ -95,7 +95,7 @@ On first launch OldSkool asks for:
 - **Health**: steps, heart rate and activity. Without it, those rows show `--`.
 - **Location**: for the local temperature. Without it, `TEMP` shows `?`.
 
-You can change these later in the Watch's **Settings > Privacy & Security**.
+You can change these later in the Watch's **Settings > Privacy & Security**. Health data never leaves the watch; see the [privacy policy](PRIVACY.md).
 
 ### Without your iPhone
 
@@ -159,6 +159,8 @@ Tools/record_walkthrough.sh
 
 It runs `WalkthroughUITests`, which launches the app with `--demo` (Debug builds only: sample values, no permission prompts), records the simulator, and writes `walkthrough.gif`.
 
+The App Store screenshots in `screenshots/` are taken the same way with `Tools/take_screenshots.sh` (`ScreenshotUITests`, 46mm simulator, without the Always on switch).
+
 ### Troubleshooting
 
 | Problem | Fix |
@@ -181,14 +183,17 @@ OldSkool Watch App/
 OldSkoolWidgets/               Complications (WidgetKit extension)
 Shared/                        Theme and complication data, used by both targets
 OldSkool Watch AppTests/       Unit tests (Swift Testing)
-OldSkool Watch AppUITests/     Walkthrough recording
+OldSkool Watch AppUITests/     Walkthrough recording, App Store screenshots
 Tools/make_app_icon.py         Draws the app icon
 Tools/record_walkthrough.sh    Records walkthrough.gif
+Tools/take_screenshots.sh      Takes the App Store screenshots
 ```
 
 ## Credits
 
-Inspired by [TermiWatch](https://github.com/kuglee/TermiWatch) by kuglee. Stock prices come from Yahoo Finance and weather from Apple Weather.
+Inspired by [TermiWatch](https://github.com/kuglee/TermiWatch) by kuglee. Stock prices come from Yahoo Finance and weather from Apple Weather; both are credited in Settings > Data.
+
+Releasing on the App Store: see [docs/APP_STORE.md](docs/APP_STORE.md).
 
 ## License
 
