@@ -13,7 +13,9 @@ Done in the code:
 - Unused Health background-delivery entitlement removed
 - A Release archive exports for App Store Connect with automatic signing
 - `NSHealthUpdateUsageDescription` in Info.plist: App Store Connect rejects the upload without it, even though the app never writes to Health
-- App created in App Store Connect as **OldSkool Terminal**; build 1 (version 1.0) uploaded on 26 December 2026
+- App created in App Store Connect (store name now **TTY**); build 1 (version 1.0) uploaded on 26 December 2026
+- **Build 2 is a personal build with Always on**, for internal TestFlight testing only. Never submit it for review: submit a Release build (3 or later). It was archived with the Debug configuration: `xcodebuild archive -configuration Debug CURRENT_PROJECT_VERSION=2 ENABLE_DEBUG_DYLIB=NO ...`
+- The build number comes from `CURRENT_PROJECT_VERSION` in the project (Info.plist no longer hard-codes it)
 
 Still to do:
 
