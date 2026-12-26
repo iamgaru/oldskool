@@ -2,6 +2,8 @@
 
 ## Status
 
+Decided: version 1 keeps Yahoo Finance for stock prices (see [Risks](#risks)).
+
 Done in the code:
 
 - Apple Weather credit (logo and legal link) in Settings > Data, as WeatherKit requires
@@ -13,11 +15,10 @@ Done in the code:
 
 Still to do:
 
-1. Decide whether to ship with Yahoo Finance stock prices (see [Risks](#risks))
-2. Create the app in App Store Connect and fill in the listing below
-3. Take screenshots
-4. Archive in Xcode (**Product > Archive** with the **OldSkool Watch App** scheme), then **Distribute App > App Store Connect**
-5. Test it through TestFlight, then submit for review
+1. Create the app in App Store Connect and fill in the listing below
+2. Take screenshots
+3. Archive in Xcode (**Product > Archive** with the **OldSkool Watch App** scheme), then **Distribute App > App Store Connect**
+4. Test it through TestFlight, then submit for review
 
 ## App Store Connect
 
