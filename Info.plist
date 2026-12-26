@@ -24,6 +24,8 @@
 	<false/>
 	<key>NSHealthShareUsageDescription</key>
 	<string>OldSkool displays your health metrics in a terminal-style interface</string>
+	<key>NSHealthUpdateUsageDescription</key>
+	<string>OldSkool never saves or changes anything in Health. It only reads today’s steps, heart rate and activity to show them on screen.</string>
 	<key>NSLocationWhenInUseUsageDescription</key>
 	<string>OldSkool uses location for weather information</string>
 	<key>UIStatusBarHidden</key>

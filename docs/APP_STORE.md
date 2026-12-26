@@ -12,13 +12,15 @@ Done in the code:
 - Release builds leave out the Always on switch (workout session), the battery log and the `--demo` sample data
 - Unused Health background-delivery entitlement removed
 - A Release archive exports for App Store Connect with automatic signing
+- `NSHealthUpdateUsageDescription` in Info.plist: App Store Connect rejects the upload without it, even though the app never writes to Health
+- App created in App Store Connect as **OldSkool Terminal**; build 1 (version 1.0) uploaded on 26 December 2026
 
 Still to do:
 
-1. Create the app in App Store Connect and fill in the listing below
-2. Take screenshots
-3. Archive in Xcode (**Product > Archive** with the **OldSkool Watch App** scheme), then **Distribute App > App Store Connect**
-4. Test it through TestFlight, then submit for review
+1. Test build 1 through TestFlight (internal testing group)
+2. Fill in the listing below and take screenshots
+3. Raise the build number (`CURRENT_PROJECT_VERSION`) for each new upload: archive in Xcode (**Product > Archive** with the **OldSkool Watch App** scheme), then **Distribute App > App Store Connect**
+4. Submit for review
 
 ## App Store Connect
 
@@ -26,7 +28,7 @@ Still to do:
 
 | Field | Value |
 |---|---|
-| Name | OldSkool (if taken, try "OldSkool Terminal") |
+| Name | OldSkool Terminal (the name on the watch stays OldSkool) |
 | Subtitle (30 characters) | Your watch as a terminal |
 | Category | Utilities; secondary Health & Fitness |
 | Price | Free |
