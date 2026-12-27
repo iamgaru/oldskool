@@ -32,26 +32,38 @@ Inspired by [TermiWatch](https://github.com/kuglee/TermiWatch), rebuilt from scr
 - **Your rows, your order**: add, remove and reorder up to 10 rows, or reset to the defaults
 - **Several stocks**: up to 4 stock rows, each with its own ticker
 - **Complications**: show your rows on the watch face, three per complication
-- **Always on**: stays on screen, dimmed, when you lower your wrist
+- **Always on**: dims instead of disappearing when you lower your wrist, for up to an hour (see [Always on](#always-on))
 - **Live data**: refreshes when you raise your wrist and every five minutes while open
+- **Private**: no account, no analytics, no ads; health data never leaves the watch
 - **Honest values**: shows `--` when there is no data, never made-up numbers
 - **Standalone**: a watch-only app with no iPhone companion app; it keeps working away from your phone
 
 ## Rows
 
-| Row | Shows | Source |
-|-----|-------|--------|
-| `TIME` | Current time | Watch clock |
-| `DATE` | Today's date | Watch clock |
-| `BATT` | Battery level and charging state | Watch |
-| `TEMP` | Current temperature | WeatherKit, using the watch's location |
-| `STEP` | Steps today | HealthKit |
-| `BEAT` | Latest heart rate | HealthKit |
-| `ACTV` | Active calories / exercise minutes / stand hours today | HealthKit |
-| Ticker, e.g. `AXQ` | Latest price | Yahoo Finance |
-| `SYS` | watchOS version | Watch |
+| Row | Shows | Example | Source |
+|-----|-------|---------|--------|
+| `TIME` | Current time, in the watch's 12- or 24-hour format | `4:06 pm`, `16:06` | Watch clock |
+| `DATE` | Today's date | `Dec 06` | Watch clock |
+| `BATT` | Battery level, and whether it is charging | `60%`, `85% (charging)` | Watch |
+| `TEMP` | Current temperature, in your region's unit | `29°C` | Apple Weather, using the watch's location |
+| `STEP` | Steps today | `7377` | Health |
+| `BEAT` | Latest heart rate | `90bpm` | Health |
+| `ACTV` | Active calories / exercise minutes / stand hours today | `475/30/9` | Health |
+| Ticker, e.g. `AXQ` | Latest price | `$2.42` | Yahoo Finance |
+| `SYS` | watchOS version | `wOS27.2.1` | Watch |
 
-Each row appears at most once, except stocks.
+Each row appears at most once, except stocks (up to four). A stock's label is its ticker up to the first dot, cut to four letters: `AXQ.AX` shows as `AXQ`. Prices have two decimals and are in the exchange's own currency (Australian dollars for `.AX` tickers), always shown with `$`.
+
+### Reading the screen
+
+| You see | It means |
+|---------|----------|
+| `...` | Loading |
+| `--` | No data: Health access not allowed, nothing recorded today yet, or a stock price that could not be loaded (unknown ticker or no connection) |
+| `?` | The weather request failed: no connection, no location access, or WeatherKit not set up (see [Troubleshooting](#troubleshooting)) |
+| Dimmed rows | Your wrist is down; raise it to brighten and refresh |
+
+OldSkool never fills in made-up numbers. Weather and stock prices are fetched at most once every five minutes; a row that has not loaded tries again after a minute.
 
 ## Using OldSkool
 
@@ -61,22 +73,22 @@ Each row appears at most once, except stocks.
 
 - **Reorder**: hold a row and drag it, or open the row and tap **Move up** or **Move down**
 - **Remove**: swipe a row to the left, or open it and tap **Remove**
-- **Add**: tap **Add row** and choose a type. Types already shown are not offered.
-- **Add a stock**: choose **Stock** and enter a Yahoo Finance ticker, e.g. `AAPL`, or `BHP.AX` for ASX stocks
+- **Add**: tap **Add row** and choose a type. Types already shown are not offered, and **Add row** is unavailable once you have 10 rows.
+- **Add a stock**: choose **Stock** and enter a Yahoo Finance ticker, e.g. `AAPL`, or `BHP.AX` for ASX stocks (search [Yahoo Finance](https://finance.yahoo.com) if unsure). Up to four.
 - **Change a ticker**: open the stock row and edit its ticker
 - **Reset**: tap **Reset rows** at the bottom to go back to the default rows and order
 
-Changes apply as soon as you close Settings. Removed rows stop fetching data.
+The count under the list shows how many of the 10 rows you are using. Changes apply straight away, and removed rows stop fetching data.
 
 ### Complications
 
-OldSkool's rows can sit on your watch face. Each rectangular complication shows three rows, in the order set in the app: **Rows 1–3**, **Rows 4–6** and **Rows 7–9**, plus **Row 10** for a tenth row. A round `>_` complication opens the app.
+OldSkool's rows can sit on your watch face. Each rectangular complication shows three rows, in the order set in the app: **Rows 1–3**, **Rows 4–6** and **Rows 7–9**, plus **Row 10** for a tenth row. A round `>_` complication, listed as **OldSkool**, just opens the app. The rectangular ones also work in the **Smart Stack**: turn the Digital Crown on the watch face, then hold the stack and tap **+** to add one.
 
 1. Long press the watch face and tap **Edit** (or add a new face, such as **Modular Duo**, which has two large slots).
 2. Swipe to the complications screen, tap a large slot and choose **OldSkool > Rows 1–3**.
 3. Choose a full-colour option for the face, if it has one, to keep the green and yellow.
 
-`TIME` and `DATE` update every minute. Other rows update when OldSkool refreshes, either when you open it or in the background, so they can be up to an hour old.
+`TIME` and `DATE` update every minute. Other rows update when OldSkool refreshes, either when you open it or in the background, so they can be up to an hour old. A complication with no rows to show, because you have fewer rows or OldSkool has not run yet, shows `>_` and a hint such as `Add rows 4+ in OldSkool`.
 
 ### Always on
 
@@ -86,7 +98,7 @@ With OldSkool open, lowering your wrist dims the screen and keeps the rows visib
 2. Go to **General > Return to Clock** (on some versions, **Clock > Return to Clock**).
 3. Tap **OldSkool** and choose **After 1 hour**.
 
-An hour is the longest watchOS allows. **Personal builds** (the Debug configuration, which is what Xcode's Run uses) also have an **Always on** switch in Settings. It keeps OldSkool on screen indefinitely by running a workout session: no workouts are saved, but the heart-rate sensor stays on, so it uses noticeably more battery. The first time, allow **Workouts** when Health asks. Release and App Store builds leave the switch out, because App Review rejects workout sessions in apps that are not for workouts.
+An hour is the longest watchOS allows. **Personal builds** (the Debug configuration, which is what Xcode's Run uses) also have an **Always on** switch in Settings. It keeps OldSkool on screen indefinitely by running a workout session: no workouts are saved, but the heart-rate sensor stays on, so it uses noticeably more battery. The first time, allow **Workouts** when Health asks. Release and App Store builds leave the switch out, because App Review rejects workout sessions in apps that are not for workouts. Personal builds also log the battery level once a minute to `Documents/battery.csv` in the app's container, for comparing battery use with the switch on and off.
 
 ### Permissions
 
@@ -97,9 +109,18 @@ On first launch OldSkool asks for:
 
 You can change these later in the Watch's **Settings > Privacy & Security**.
 
+### Privacy
+
+OldSkool has no account, analytics, ads or server of its own, and collects nothing.
+
+- **Health data** is read on the watch and shown on screen. It never leaves the watch, and OldSkool never writes to Health.
+- **Location** is used at low accuracy (about a kilometre) and sent to Apple Weather only to get the temperature.
+- **Stock tickers** are sent to Yahoo Finance to get prices, along with your IP address, as with any web request.
+- **Settings** stay on the watch.
+
 ### Without your iPhone
 
-OldSkool runs entirely on the watch. Health data, battery and location come from the watch itself. Weather and stock prices need an internet connection: through your iPhone when it is nearby, or the watch's own Wi-Fi or cellular when it is not. Offline, those rows keep their last values.
+OldSkool runs entirely on the watch. Health data, battery and location come from the watch itself. Weather and stock prices need an internet connection: through your iPhone when it is nearby, or the watch's own Wi-Fi or cellular when it is not. With no connection at all, `TEMP` shows `?` and stocks show `--` until it returns.
 
 ## Building from source
 
@@ -161,6 +182,18 @@ It runs `WalkthroughUITests`, which launches the app with `--demo` (Debug builds
 
 ### Troubleshooting
 
+Using the app:
+
+| Problem | Fix |
+|---------|-----|
+| OldSkool goes back to the watch face after a couple of minutes | Set **Return to Clock** to 1 hour for OldSkool (see [Always on](#always-on)) |
+| `STEP`, `BEAT` or `ACTV` show `--` | Allow Health access in the Watch's **Settings > Privacy & Security > Health > OldSkool**, or wear the watch for a while so there is data today |
+| A stock shows `--` | Check the ticker on [Yahoo Finance](https://finance.yahoo.com); ASX stocks need `.AX`. Stocks also need an internet connection. |
+| Complications show old values | Open OldSkool once; watchOS decides how often it refreshes in the background |
+| Settings will not open | Press and hold anywhere on the main screen for about a second |
+
+Building and installing:
+
 | Problem | Fix |
 |---------|-----|
 | `TEMP` shows `?` | Enable WeatherKit under **App Services** as well as **Capabilities** (see step 1), or allow location access |
@@ -177,7 +210,8 @@ OldSkool Watch App/
 ├── Models/                    Row protocol, row types, saved layout and its limits
 ├── Views/Settings/            Row list, add row, row editor
 ├── Views/Widgets/             One file per row type
-└── Services/                  HealthKit, WeatherKit, stock prices, complication data
+└── Services/                  HealthKit, WeatherKit, stock prices, complication data;
+                               Always on and battery log (personal builds), sample data (--demo)
 OldSkoolWidgets/               Complications (WidgetKit extension)
 Shared/                        Theme and complication data, used by both targets
 OldSkool Watch AppTests/       Unit tests (Swift Testing)
