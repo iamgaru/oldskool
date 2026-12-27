@@ -51,6 +51,7 @@ Time, date, battery, weather, steps, heart rate, activity (calories/exercise/sta
 
 ### Data Rules
 
+- WeatherKit requires the Apple Weather mark and legal link: they are in Settings > Data (`DataSourcesSection`). Keep them if weather stays
 - Never show made-up values: missing data shows `--`, a failed weather fetch shows `?`
 - Weather and stock are fetched at most once every five minutes; a row that has not loaded retries at most once a minute
 
