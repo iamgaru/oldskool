@@ -241,8 +241,8 @@ OldSkool Watch AppUITests/     Walkthrough recording
 Tools/make_app_icon.py         Draws the app icon
 Tools/make_icon_card.py        Draws icon.png for this README
 Tools/install_on_watch.sh      Builds and installs on your watch (make install)
-Makefile                       Shortcuts: run make for the list
 Tools/record_walkthrough.sh    Records walkthrough.gif
+Makefile                       Shortcuts: run make for the list
 ```
 
 ## Credits
