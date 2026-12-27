@@ -22,8 +22,13 @@ This is a standard Xcode watchOS project. Use Xcode for development:
 # Open project in Xcode
 open OldSkool.xcodeproj
 
-# Build from command line (if needed)
-xcodebuild -project OldSkool.xcodeproj -scheme "OldSkool Watch App" -destination "platform=watchOS Simulator,name=Apple Watch Series 7 - 45mm"
+# Shortcuts (see Makefile): build, release, install, test, ui-test, check, gif, icon, clean
+make            # lists them
+make check      # simulator build + unit tests
+make install    # personal build onto the paired watch
+
+# Or directly
+xcodebuild -project OldSkool.xcodeproj -scheme "OldSkool Watch App" -destination "platform=watchOS Simulator,name=Apple Watch Series 11 (46mm)"
 ```
 
 ## Architecture

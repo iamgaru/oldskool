@@ -10,6 +10,8 @@ OldSkool turns your watch into a terminal. Each line is a prompt, a short label 
   <img src="oldskool.png" alt="OldSkool on Apple Watch" width="260">
   &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;
   <img src="walkthrough.gif" alt="Opening Settings, moving the heart rate row up and adding a System row" width="260">
+  &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;
+  <img src="icon.png" alt="The OldSkool app icon: a green > prompt and a white cursor" width="260">
 </p>
 
 ```
@@ -132,6 +134,24 @@ OldSkool runs entirely on the watch. Health data, battery and location come from
 
 The deployment target is watchOS 9. It has been tested on watchOS 27.2 on an Apple Watch Series 11.
 
+### Make shortcuts
+
+A `Makefile` wraps the commands below. Run `make` to list them:
+
+| Command | Does |
+|---------|------|
+| `make build` | Build for the simulator (Debug) |
+| `make release` | Build the Release configuration for devices, as the App Store gets it |
+| `make install` | Build the personal build, install it on your watch and launch it. Uses the first paired watch, or `make install WATCH=<udid>`; retries if the watch is briefly unreachable |
+| `make test` | Unit tests in the simulator |
+| `make ui-test` | UI tests in the simulator (not the walkthrough recording) |
+| `make check` | `build` then `test` |
+| `make gif` | Record `walkthrough.gif` (needs ffmpeg) |
+| `make icon` | Redraw the app icon and `icon.png` (needs Pillow) |
+| `make clean` | Remove the `build` folder |
+
+Tests use the Apple Watch Series 11 (46mm) simulator; choose another with `SIMULATOR="Apple Watch Series 10 (46mm)"`. Signing still has to be set up first (step 1).
+
 ### 1. Set up signing
 
 1. Open `OldSkool.xcodeproj`.
@@ -149,7 +169,7 @@ Select the **OldSkool Watch App** scheme and an Apple Watch simulator, then **Pr
 3. In Xcode, open **Window > Devices and Simulators** and wait for the watch to finish preparing.
 4. Choose your watch as the run destination and click **Run**. Keep the watch unlocked and on its charger; installs over Wi-Fi can take a few tries.
 
-From the command line:
+From the command line (or just `make install`):
 
 ```bash
 # Build and install (replace <watch-udid> with the ID from `xcrun devicectl list devices`)
@@ -163,6 +183,8 @@ xcrun devicectl device capture screenshot --device <watch-udid> --destination wa
 ```
 
 ### Tests
+
+`make test`, or:
 
 ```bash
 xcodebuild -project OldSkool.xcodeproj -scheme "OldSkool Watch App" \
@@ -217,7 +239,10 @@ Shared/                        Theme and complication data, used by both targets
 OldSkool Watch AppTests/       Unit tests (Swift Testing)
 OldSkool Watch AppUITests/     Walkthrough recording
 Tools/make_app_icon.py         Draws the app icon
+Tools/make_icon_card.py        Draws icon.png for this README
+Tools/install_on_watch.sh      Builds and installs on your watch (make install)
 Tools/record_walkthrough.sh    Records walkthrough.gif
+Makefile                       Shortcuts: run make for the list
 ```
 
 ## Credits
