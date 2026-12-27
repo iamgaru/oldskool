@@ -10,6 +10,8 @@ OldSkool turns your watch into a terminal. Each line is a prompt, a short label 
   <img src="oldskool.png" alt="OldSkool on Apple Watch" width="260">
   &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;
   <img src="walkthrough.gif" alt="Opening Settings, moving the heart rate row up and adding a System row" width="260">
+  &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;
+  <img src="icon.png" alt="The OldSkool app icon: a green > prompt and a white cursor" width="260">
 </p>
 
 ```
