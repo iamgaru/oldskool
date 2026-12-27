@@ -7,11 +7,11 @@ OldSkool turns your watch into a terminal. Each line is a prompt, a short label 
 **It runs entirely on the watch.** There is no iPhone companion app to install, and nothing to set up on the phone. Install OldSkool on the watch, set it up there, and it keeps working when your iPhone is out of range: health data, battery and location come from the watch itself, and weather and stock prices load over the watch's own Wi-Fi or cellular connection.
 
 <p>
-  <img src="oldskool.png" alt="OldSkool on Apple Watch" width="260">
+  <img src="oldskool.png" alt="OldSkool on Apple Watch" width="208">
   &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;
-  <img src="walkthrough.gif" alt="Opening Settings, moving the heart rate row up and adding a System row" width="260">
+  <img src="walkthrough.gif" alt="Opening Settings, moving the heart rate row up and adding a System row" width="208">
   &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;
-  <img src="icon.png" alt="The OldSkool app icon: a green > prompt and a white cursor" width="260">
+  <img src="icon.png" alt="The OldSkool app icon: a green > prompt and a white cursor" width="208">
 </p>
 
 ```
